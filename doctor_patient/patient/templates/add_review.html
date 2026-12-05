@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Share feedback | Aurelia Care{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="form-shell">
+        <div class="form-card reveal">
+            <div class="eyebrow">DOCTOR FEEDBACK</div>
+            <h1 style="font-size:2.55rem;margin-top:12px;">Share your experience</h1>
+            <p>If you have completed an appointment, you may leave feedback about your experience. Please keep comments respectful and relevant.</p>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% if form.errors %}<div class="notice">{{ form.errors }}</div>{% endif %}
+                <div class="field"><label for="rating">Rating</label><select name="rating" id="rating"><option value="">Choose rating</option>{% comment %}Populate options from the view or form choices.{% endcomment %}</select></div>
+<div class="field"><label for="comment">Your comments</label><textarea name="comment" id="comment" placeholder="Write your feedback"></textarea></div>
+
+                <div class="form-actions"><button class="btn btn-primary" type="submit">Submit review ↗</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

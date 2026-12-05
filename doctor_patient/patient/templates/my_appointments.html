@@ -1,0 +1,179 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Appointments | Aurelia Care{% endblock %}
+
+{% block content %}
+
+<section class="container page-hero reveal">
+
+    <div class="eyebrow">YOUR APPOINTMENTS</div>
+
+    <h1>My appointments</h1>
+
+    <p class="lead">
+        View and manage your appointment requests and visits.
+    </p>
+
+</section>
+
+
+<section class="container" style="padding-bottom:75px;">
+
+    <!-- APPOINTMENT COUNT -->
+    <div class="stat-card" style="margin-bottom:25px;">
+
+        <span class="eyebrow">TOTAL APPOINTMENTS</span>
+
+        <span class="stat-value">
+            {{ total_appointments }}
+        </span>
+
+        <p>Your appointment records</p>
+
+    </div>
+
+
+    {% if appointments %}
+
+        <div class="grid" style="gap:20px;">
+
+            {% for appointment in appointments %}
+
+                <div class="card">
+
+                    <div class="grid grid-2">
+
+                        <!-- DOCTOR INFORMATION -->
+                        <div>
+
+                            <div class="eyebrow">
+                                {{ appointment.doctor.specialization }}
+                            </div>
+
+                            <h3 style="margin-top:10px;">
+                                Dr. {{ appointment.doctor.name }}
+                            </h3>
+
+                            <p>
+                                {{ appointment.doctor.qualification }}
+                            </p>
+
+                            <p class="small-note">
+                                {{ appointment.doctor.city }},
+                                {{ appointment.doctor.state }}
+                            </p>
+
+                        </div>
+
+
+                        <!-- APPOINTMENT INFORMATION -->
+                        <div>
+
+                            <p>
+                                <strong>Appointment date:</strong>
+                                {{ appointment.appointment_date|date:"d M Y" }}
+                            </p>
+
+                            <p>
+                                <strong>Appointment time:</strong>
+                                {{ appointment.appointment_time|time:"h:i A" }}
+                            </p>
+
+                            <p>
+                                <strong>Consultation fee:</strong>
+                                ₹{{ appointment.doctor.consultation_fee }}
+                            </p>
+
+                            <p>
+                                <strong>Status:</strong>
+
+                                {% if appointment.status == 'Confirmed' %}
+                                    <span class="pill">Confirmed</span>
+
+                                {% elif appointment.status == 'Pending' %}
+                                    <span class="pill">Pending</span>
+
+                                {% elif appointment.status == 'Cancelled' %}
+                                    <span class="pill">Cancelled</span>
+
+                                {% elif appointment.status == 'Completed' %}
+                                    <span class="pill">Completed</span>
+                                {% endif %}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- REASON -->
+                    <div style="margin-top:18px;">
+
+                        <h4>Reason for visit</h4>
+
+                        <p>
+                            {{ appointment.reason }}
+                        </p>
+
+                    </div>
+
+
+                    <!-- ACTIONS -->
+                    <div class="form-actions" style="margin-top:20px;">
+
+                        <a
+                            class="btn btn-secondary"
+                            href="{% url 'patient:appointment_details' appointment.id %}"
+                        >
+                            View Details
+                        </a>
+
+                        {% if appointment.status == 'Pending' or appointment.status == 'Confirmed' %}
+
+                            <a
+                                class="btn btn-secondary"
+                                href="{% url 'patient:reschedule_appointment' appointment.id %}"
+                            >
+                                Reschedule
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <!-- EMPTY STATE -->
+        <div class="empty-state">
+
+            <div class="empty-icon">▦</div>
+
+            <h3>No appointments yet</h3>
+
+            <p>
+                Your appointment requests will appear here
+                after you book a doctor.
+            </p>
+
+            <a
+                href="{% url 'patient:doctors' %}"
+                class="btn btn-primary"
+            >
+                Find a doctor ↗
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

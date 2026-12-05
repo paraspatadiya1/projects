@@ -1,0 +1,254 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Patient dashboard | Aurelia Care{% endblock %}
+
+{% block content %}
+
+<!-- WELCOME SECTION -->
+<section class="container page-hero reveal">
+
+    <div class="eyebrow">YOUR PATIENT SPACE</div>
+
+    <h1>
+        Welcome back,
+        {{ request.user.first_name|default:request.user.username }}.
+    </h1>
+
+    <p class="lead">
+        A clear overview of your patient account and next steps.
+    </p>
+
+</section>
+
+
+<section class="container" style="padding-bottom:75px;">
+
+    <!-- DASHBOARD STATISTICS -->
+    <div class="grid grid-3" style="margin-bottom:24px;">
+
+        <!-- APPOINTMENTS -->
+        <div class="stat-card">
+
+            <span class="eyebrow">Appointments</span>
+
+            <span class="stat-value">
+                {{ upcoming_count }}
+            </span>
+
+            <p>Upcoming visits</p>
+
+        </div>
+
+
+        <!-- MESSAGES -->
+        <div class="stat-card">
+
+            <span class="eyebrow">Messages</span>
+
+            <span class="stat-value">
+                {{ unread_messages_count }}
+            </span>
+
+            <p>Unread conversations</p>
+
+        </div>
+
+
+        <!-- PROFILE -->
+        <div class="stat-card">
+
+            <span class="eyebrow">Profile</span>
+
+            <span class="stat-value">
+                {% if profile_complete %}
+                    Ready
+                {% else %}
+                    Update
+                {% endif %}
+            </span>
+
+            <p>
+                {% if profile_complete %}
+                    Your personal information is complete.
+                {% else %}
+                    Some personal details are missing.
+                {% endif %}
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+    <div class="grid grid-2">
+
+        <div class="card">
+
+            <div class="eyebrow">Next step</div>
+
+            <h3>Find a doctor</h3>
+
+            <p>
+                Explore available doctor profiles and
+                professional details.
+            </p>
+
+            <a
+                class="text-link"
+                href="{% url 'patient:doctors' %}"
+            >
+                Browse doctors →
+            </a>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="eyebrow">Your information</div>
+
+            <h3>Keep your profile current</h3>
+
+            <p>
+                Review and update your contact and
+                personal information.
+            </p>
+
+            <a
+                class="text-link"
+                href="{% url 'patient:profile' %}"
+            >
+                View profile →
+            </a>
+
+            <div style="margin-top:12px;">
+
+                <a
+                    class="text-link"
+                    href="{% url 'patient:edit_profile' %}"
+                >
+                    Edit profile →
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- UPCOMING APPOINTMENTS -->
+    <div style="margin-top:28px;">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+
+            <h2 style="font-size:1.8rem;">
+                Upcoming appointments
+            </h2>
+
+            <a
+                class="text-link"
+                href="{% url 'patient:my_appointments' %}"
+            >
+                View all →
+            </a>
+
+        </div>
+
+
+        {% if upcoming_appointments %}
+
+            <div class="grid" style="margin-top:18px;">
+
+                {% for appointment in upcoming_appointments %}
+
+                    <div class="card">
+
+                        <h3>
+                            {{ appointment.doctor }}
+                        </h3>
+
+                        <p>
+                            {{ appointment.appointment_date }}
+                        </p>
+
+                        <p>
+                            {{ appointment.appointment_time }}
+                        </p>
+
+                        <a
+                            class="text-link"
+                            href="{% url 'patient:appointment_details' appointment.id %}"
+                        >
+                            View appointment →
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon">▦</div>
+
+                <h3>No upcoming appointments</h3>
+
+                <p>
+                    You haven't booked an appointment yet.
+                    Your upcoming appointments will appear here
+                    once you book a visit.
+                </p>
+
+                <a
+                    class="btn btn-primary"
+                    href="{% url 'patient:doctors' %}"
+                >
+                    Find a doctor
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- PROFILE COMPLETION -->
+    {% if not profile_complete %}
+
+        <div style="margin-top:28px;">
+
+            <div class="card">
+
+                <div class="eyebrow">PROFILE REMINDER</div>
+
+                <h3>Complete your patient profile</h3>
+
+                <p>
+                    Add your personal information, blood group,
+                    address and emergency contact to keep your
+                    patient records up to date.
+                </p>
+
+                <a
+                    class="btn btn-primary"
+                    href="{% url 'patient:edit_profile' %}"
+                >
+                    Complete profile →
+                </a>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

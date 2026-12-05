@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Notifications | Aurelia Care{% endblock %}
+{% block content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">UPDATES</div>
+    <h1>Your notifications</h1>
+    <p class="lead">Important updates related to your account and appointments.</p>
+</section>
+<section class="container" style="padding-bottom:75px;">
+<div class="card">
+{% for notification in notifications %}<div style="padding:17px 4px;border-bottom:1px solid var(--line);"><strong>{{ notification.title }}</strong><p>{{ notification.message }}</p><small>{{ notification.created_at }}</small></div>
+{% empty %}<div class="empty-state"><div class="empty-icon">♧</div><h3>You're all caught up</h3><p>There are no notifications to show right now.</p></div>{% endfor %}
+</div>
+</section>
+{% endblock %}

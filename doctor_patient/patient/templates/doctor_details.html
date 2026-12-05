@@ -1,0 +1,197 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dr. {{ doctor.name }} | Aurelia Care{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<section class="container page-hero reveal">
+
+    <div class="eyebrow">DOCTOR PROFILE</div>
+
+    <h1>Meet Dr. {{ doctor.name }}</h1>
+
+    <p class="lead">
+        Explore professional information, qualifications and clinic details.
+    </p>
+
+    <a href="{% url 'patient:doctors' %}" class="text-link">
+        ← Back to all doctors
+    </a>
+
+</section>
+
+
+<section class="container" style="padding-bottom:75px;">
+
+    <div class="grid grid-2">
+
+        <!-- DOCTOR PHOTO -->
+        <div class="card">
+
+            {% if doctor.profile_picture %}
+
+                <img
+                    src="{{ doctor.profile_picture.url }}"
+                    alt="Dr. {{ doctor.name }}"
+                    style="
+                        width:100%;
+                        max-height:440px;
+                        object-fit:cover;
+                        border-radius:16px;
+                    "
+                >
+
+            {% else %}
+
+                <div class="muted-panel"
+                     style="
+                        height:350px;
+                        display:grid;
+                        place-items:center;
+                        font-size:4rem;
+                        border-radius:16px;
+                     ">
+                    ✚
+                </div>
+
+            {% endif %}
+
+            <div style="margin-top:20px;">
+
+                <div class="eyebrow">
+                    {{ doctor.specialization }}
+                </div>
+
+                <h2 style="margin-top:10px;">
+                    Dr. {{ doctor.name }}
+                </h2>
+
+                <p class="muted">
+                    {{ doctor.qualification }}
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- PROFESSIONAL INFORMATION -->
+        <div class="card">
+
+            <div class="eyebrow">
+                PROFESSIONAL INFORMATION
+            </div>
+
+            <h2 style="font-size:2rem;margin:12px 0;">
+                Dr. {{ doctor.name }}
+            </h2>
+
+            <p>
+                <strong>Specialization:</strong>
+                {{ doctor.specialization }}
+            </p>
+
+            <p>
+                <strong>Qualification:</strong>
+                {{ doctor.qualification }}
+            </p>
+
+            <p>
+                <strong>Experience:</strong>
+                {{ doctor.experience }} years
+            </p>
+
+            <p>
+                <strong>Consultation fee:</strong>
+                ₹{{ doctor.consultation_fee|floatformat:2 }}
+            </p>
+
+            <div style="margin-top:24px;">
+
+                <h3>About the Doctor</h3>
+
+                {% if doctor.about %}
+
+                    <p>{{ doctor.about }}</p>
+
+                {% else %}
+
+                    <p class="small-note">
+                        No doctor introduction is available yet.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- CLINIC INFORMATION -->
+            <div style="margin-top:24px;">
+
+                <div class="eyebrow">
+                    CLINIC INFORMATION
+                </div>
+
+                {% if doctor.clinic_name %}
+                    <p>
+                        <strong>Clinic:</strong>
+                        {{ doctor.clinic_name }}
+                    </p>
+                {% endif %}
+
+                {% if doctor.clinic_address %}
+                    <p>
+                        <strong>Address:</strong>
+                        {{ doctor.clinic_address }}
+                    </p>
+                {% endif %}
+
+                {% if doctor.city %}
+                    <p>
+                        <strong>City:</strong>
+                        {{ doctor.city }}
+                    </p>
+                {% endif %}
+
+                {% if doctor.state %}
+                    <p>
+                        <strong>State:</strong>
+                        {{ doctor.state }}
+                    </p>
+                {% endif %}
+
+            </div>
+
+
+            <!-- CONTACT -->
+            {% if doctor.phone %}
+                <div style="margin-top:20px;">
+                    <p>
+                        <strong>Contact:</strong>
+                        {{ doctor.phone }}
+                    </p>
+                </div>
+            {% endif %}
+
+
+            <!-- BOOKING -->
+            <div class="form-actions" style="margin-top:28px;">
+
+                <a
+                    class="btn btn-primary"
+                    href="{% url 'patient:book_appointment' doctor.id %}"
+                >
+                    Book Appointment ↗
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

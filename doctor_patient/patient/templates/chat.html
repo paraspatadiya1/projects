@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Conversation | Aurelia Care{% endblock %}
+{% block content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">PRIVATE MESSAGES</div>
+    <h1>Conversation with Dr. {{ doctor.user.get_full_name }}</h1>
+    <p class="lead">Use this space for appointment-related communication. Avoid sharing urgent medical emergencies here.</p>
+</section>
+<section class="container" style="padding-bottom:75px;">
+<div class="card" style="max-width:850px;">
+<div style="height:350px;overflow:auto;padding:12px;background:#faf9f6;border-radius:15px;margin-bottom:18px;">
+{% for message in messages_list %}<div style="max-width:78%;padding:13px 16px;border-radius:14px;background:{% if message.sender_id == request.user.id %}#e9e0d1{% else %}#fff{% endif %};margin:10px 0 10px {% if message.sender_id == request.user.id %}auto{% else %}0{% endif %};"><p style="margin:0;color:var(--ink);">{{ message.content }}</p><small>{{ message.created_at }}</small></div>{% empty %}<div class="empty-state"><p>No messages in this conversation yet.</p></div>{% endfor %}
+</div>
+<form method="post">{% csrf_token %}<div class="field"><label for="message">Write a message</label><textarea id="message" name="message" placeholder="Write your message..." required></textarea></div><button class="btn btn-primary" type="submit">Send message ↗</button></form>
+</div>
+</section>
+{% endblock %}

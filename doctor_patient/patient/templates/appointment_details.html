@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Appointment details | Aurelia Care{% endblock %}
+{% block content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">VISIT DETAILS</div>
+    <h1>Appointment information</h1>
+    <p class="lead">Review the details and current status of this appointment.</p>
+</section>
+<section class="container" style="padding-bottom:75px;">
+<div class="card" style="max-width:760px;"><div class="grid grid-2">
+<div><span class="eyebrow">Doctor</span><p>{{ appointment.doctor }}</p></div><div><span class="eyebrow">Status</span><p><span class="pill">{{ appointment.status }}</span></p></div>
+<div><span class="eyebrow">Date</span><p>{{ appointment.appointment_date }}</p></div><div><span class="eyebrow">Time</span><p>{{ appointment.appointment_time }}</p></div>
+<div style="grid-column:1/-1;"><span class="eyebrow">Reason for visit</span><p>{{ appointment.reason }}</p></div>
+</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;"><a class="btn btn-outline" href="{% url 'patient:reschedule_appointment' appointment.id %}">Request reschedule</a><a class="btn btn-primary" href="{% url 'patient:my_appointments' %}">Back to appointments</a></div></div>
+</section>
+{% endblock %}

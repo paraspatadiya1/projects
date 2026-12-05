@@ -1,0 +1,243 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit profile | Aurelia Care{% endblock %}
+
+{% block content %}
+
+<div class="container">
+    <div class="form-shell">
+
+        <div class="form-card reveal">
+
+            <div class="eyebrow">PROFILE SETTINGS</div>
+
+            <h1 style="font-size:2.55rem;margin-top:12px;">
+                Update your details
+            </h1>
+
+            <p>
+                Keep your patient profile accurate and up to date.
+            </p>
+
+            <form method="post" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="notice">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- PROFILE PICTURE -->
+                <div class="field">
+
+                    <label for="{{ form.profile_picture.id_for_label }}">
+                        Profile picture
+                    </label>
+
+                    {% if profile.profile_picture %}
+                        <div style="margin-bottom:12px;">
+                            <img
+                                src="{{ profile.profile_picture.url }}"
+                                alt="Current profile picture"
+                                style="width:100px;height:100px;object-fit:cover;border-radius:50%;"
+                            >
+                            <p class="small-note">Current profile picture</p>
+                        </div>
+                    {% endif %}
+
+                    {{ form.profile_picture }}
+
+                    {% for error in form.profile_picture.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <!-- FULL NAME -->
+                <div class="field">
+
+                    <label for="{{ form.full_name.id_for_label }}">
+                        Full name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="full_name"
+                        id="id_full_name"
+                        placeholder="Your full name"
+                        value="{{ form.full_name.value|default:'' }}"
+                        required
+                    >
+
+                    {% for error in form.full_name.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <!-- PHONE -->
+                <div class="field">
+
+                    <label for="{{ form.phone.id_for_label }}">
+                        Phone number
+                    </label>
+
+                    {{ form.phone }}
+
+                    {% for error in form.phone.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <!-- DATE OF BIRTH -->
+                <div class="field">
+
+                    <label for="{{ form.date_of_birth.id_for_label }}">
+                        Date of birth
+                    </label>
+
+                    {{ form.date_of_birth }}
+
+                    {% for error in form.date_of_birth.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <!-- GENDER -->
+                <div class="field">
+
+                    <label for="{{ form.gender.id_for_label }}">
+                        Gender
+                    </label>
+
+                    {{ form.gender }}
+
+                    {% for error in form.gender.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <!-- BLOOD GROUP -->
+                <div class="field">
+
+                    <label for="{{ form.blood_group.id_for_label }}">
+                        Blood group
+                    </label>
+
+                    {{ form.blood_group }}
+
+                    {% for error in form.blood_group.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <!-- ADDRESS -->
+                <div class="field">
+
+                    <label for="{{ form.address.id_for_label }}">
+                        Address
+                    </label>
+
+                    {{ form.address }}
+
+                    {% for error in form.address.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <!-- CITY -->
+                <div class="field">
+
+                    <label for="{{ form.city.id_for_label }}">
+                        City
+                    </label>
+
+                    {{ form.city }}
+
+                    {% for error in form.city.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <!-- STATE -->
+                <div class="field">
+
+                    <label for="{{ form.state.id_for_label }}">
+                        State
+                    </label>
+
+                    {{ form.state }}
+
+                    {% for error in form.state.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <!-- PINCODE -->
+                <div class="field">
+
+                    <label for="{{ form.pincode.id_for_label }}">
+                        Pincode
+                    </label>
+
+                    {{ form.pincode }}
+
+                    {% for error in form.pincode.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <!-- EMERGENCY CONTACT -->
+                <div class="field">
+
+                    <label for="{{ form.emergency_contact.id_for_label }}">
+                        Emergency contact
+                    </label>
+
+                    {{ form.emergency_contact }}
+
+                    {% for error in form.emergency_contact.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="form-actions">
+
+                    <button
+                        class="btn btn-primary"
+                        type="submit"
+                    >
+                        Save changes ↗
+                    </button>
+
+                    <a
+                        href="{% url 'patient:profile' %}"
+                        class="btn btn-secondary"
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,188 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Book appointment | Aurelia Care{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="form-shell">
+
+        <div class="form-card reveal">
+
+            <div class="eyebrow">APPOINTMENT REQUEST</div>
+
+            <h1 style="font-size:2.55rem;margin-top:12px;">
+                Request an appointment
+            </h1>
+
+            <p>
+                Choose your preferred date and available time.
+                Your request will follow the clinic's confirmation process.
+            </p>
+
+            <!-- SELECTED DOCTOR -->
+            <div class="card" style="margin:22px 0;">
+
+                <div style="display:flex;gap:18px;align-items:center;">
+
+                    {% if doctor.profile_picture %}
+
+                        <img
+                            src="{{ doctor.profile_picture.url }}"
+                            alt="{{ doctor.name }}"
+                            style="
+                                width:90px;
+                                height:90px;
+                                object-fit:cover;
+                                border-radius:12px;
+                            "
+                        >
+
+                    {% else %}
+
+                        <div class="muted-panel"
+                             style="
+                                width:90px;
+                                height:90px;
+                                display:grid;
+                                place-items:center;
+                                border-radius:12px;
+                                font-size:2rem;
+                             ">
+                            ✚
+                        </div>
+
+                    {% endif %}
+
+                    <div>
+
+                        <div class="eyebrow">
+                            {{ doctor.specialization }}
+                        </div>
+
+                        <h3 style="margin:7px 0;">
+                            Dr. {{ doctor.name }}
+                        </h3>
+
+                        <p class="small-note">
+                            {{ doctor.qualification }}
+                        </p>
+
+                        <p class="small-note">
+                            Consultation fee:
+                            <strong>₹{{ doctor.consultation_fee }}</strong>
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- APPOINTMENT FORM -->
+            <form method="post">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+
+                    <div class="notice">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+
+                {% endif %}
+
+
+                <!-- APPOINTMENT DATE -->
+                <div class="field">
+
+                    <label for="{{ form.appointment_date.id_for_label }}">
+                        Preferred date
+                    </label>
+
+                    <input
+                        type="date"
+                        name="appointment_date"
+                        id="id_appointment_date"
+                        value="{{ form.appointment_date.value|default:'' }}"
+                        min="{{ today|date:'Y-m-d' }}"
+                        required
+                    >
+
+                    {% for error in form.appointment_date.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- APPOINTMENT TIME -->
+                <div class="field">
+
+                    <label for="{{ form.appointment_time.id_for_label }}">
+                        Preferred time
+                    </label>
+
+                    {{ form.appointment_time }}
+
+                    {% for error in form.appointment_time.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- REASON -->
+                <div class="field">
+
+                    <label for="{{ form.reason.id_for_label }}">
+                        Reason for visit
+                    </label>
+
+                    {{ form.reason }}
+
+                    {% for error in form.reason.errors %}
+                        <p class="small-note">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- SUBMIT -->
+                <div class="form-actions">
+
+                    <button
+                        class="btn btn-primary"
+                        type="submit"
+                    >
+                        Submit appointment request ↗
+                    </button>
+
+                    <a
+                        href="{% url 'patient:doctor_details' doctor.id %}"
+                        class="btn btn-secondary"
+                    >
+                        Back
+                    </a>
+
+                </div>
+
+                <p class="small-note" style="margin-top:18px;">
+                    Your appointment will remain pending until it is
+                    confirmed by the clinic.
+                </p>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

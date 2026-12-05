@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Messages | Aurelia Care{% endblock %}
+{% block content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">CARE CONVERSATIONS</div>
+    <h1>Your conversations</h1>
+    <p class="lead">Access messages related to your care. Only conversations associated with your account should be shown here.</p>
+</section>
+<section class="container" style="padding-bottom:75px;">
+<div class="card">
+{% for conversation in conversations %}
+<a href="{% url 'patient:chat' conversation.doctor.id %}" style="display:flex;justify-content:space-between;align-items:center;padding:17px 4px;border-bottom:1px solid var(--line);gap:20px;"><div><strong>Dr. {{ conversation.doctor.user.get_full_name }}</strong><p style="margin:4px 0 0;">{{ conversation.last_message|default:"Open conversation" }}</p></div><span class="text-link">Open →</span></a>
+{% empty %}<div class="empty-state"><div class="empty-icon">✉</div><h3>No conversations yet</h3><p>Your doctor conversations will appear here when messaging is available.</p></div>{% endfor %}
+</div>
+</section>
+{% endblock %}

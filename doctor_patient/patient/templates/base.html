@@ -1,0 +1,613 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#142B3B">
+    <title>{% block title %}Aurelia Care | Patient Portal{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #142B3B;
+            --ink: #142B3B;
+            --ivory: #F7F4EE;
+            --paper: #F7F4EE;
+            --gold: #C5A46D;
+            --white: #FFFFFF;
+            --text: #263746;
+            --muted: #71808C;
+            --border: #E8E4DC;
+            --line: #E8E4DC;
+            --shadow: 0 14px 38px rgba(20,43,59,.08);
+            --shadow-hover: 0 20px 48px rgba(20,43,59,.13);
+            --radius: 18px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--ivory);
+            color: var(--text);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, h5, h6, .brand {
+            font-family: 'Manrope', sans-serif;
+            color: var(--navy);
+            line-height: 1.2;
+            letter-spacing: -.025em;
+        }
+
+        h1 { font-size: clamp(2.35rem, 5vw, 4.25rem); font-weight: 800; }
+        h2 { font-size: clamp(1.8rem, 3vw, 2.7rem); font-weight: 750; }
+        h3 { font-size: 1.22rem; font-weight: 750; }
+
+        p { color: var(--muted); }
+        a { color: inherit; text-decoration: none; }
+        button, input, select, textarea { font: inherit; }
+        button { cursor: pointer; }
+
+        /* Navigation */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(247,244,238,.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-container {
+            width: min(1200px, calc(100% - 48px));
+            margin: auto;
+            min-height: 76px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            white-space: nowrap;
+        }
+
+        .brand span, .footer-brand span { color: var(--gold); }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: clamp(12px, 2vw, 25px);
+        }
+
+        .nav-links a {
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: color .2s ease;
+        }
+
+        .nav-links a:hover { color: #9D7B45; }
+
+        .nav-links .nav-button {
+            padding: 10px 18px;
+            color: var(--white);
+            background: var(--navy);
+            border: 1px solid var(--navy);
+            border-radius: 8px;
+        }
+
+        .nav-links .nav-button:hover {
+            color: var(--navy);
+            background: var(--gold);
+            border-color: var(--gold);
+        }
+
+        /* Page width and section rhythm */
+        main { min-height: 70vh; }
+
+        .container {
+            width: min(1200px, calc(100% - 48px));
+            margin: 0 auto;
+            padding: 66px 0;
+        }
+
+        .section { padding: 76px 0; }
+        .section-sm { padding: 34px 0 76px; }
+
+        .page-hero {
+            padding-top: 76px;
+            padding-bottom: 28px;
+        }
+
+        .page-hero h1 {
+            max-width: 850px;
+            margin-top: 12px;
+        }
+
+        .lead {
+            max-width: 720px;
+            margin-top: 16px;
+            font-size: 1.08rem;
+            line-height: 1.8;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            color: #9A7948;
+            font-size: .69rem;
+            line-height: 1.4;
+            font-weight: 800;
+            letter-spacing: .17em;
+            text-transform: uppercase;
+        }
+
+        /* Layout grids */
+        .grid {
+            display: grid;
+            gap: 22px;
+        }
+
+        .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+        /* Cards and panels */
+        .card {
+            min-width: 0;
+            padding: 28px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .card h2, .card h3 { margin-bottom: 12px; }
+        .card p { margin: 8px 0; }
+
+        .card-hover {
+            transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: rgba(197,164,109,.65);
+        }
+
+        .muted-panel {
+            padding: 30px;
+            background: #EEE9DF;
+            border: 1px solid #E4DDD0;
+            border-radius: var(--radius);
+        }
+
+        .icon-box {
+            width: 54px;
+            height: 54px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            color: var(--navy);
+            background: #F0E9DC;
+            font-size: 1.55rem;
+        }
+
+        /* Buttons and links */
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            min-height: 46px;
+            padding: 11px 21px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            font-size: .9rem;
+            font-weight: 700;
+            line-height: 1.3;
+            text-align: center;
+            transition: transform .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+
+        .btn-primary {
+            color: var(--white);
+            background: var(--navy);
+            border-color: var(--navy);
+        }
+
+        .btn-primary:hover {
+            color: var(--navy);
+            background: var(--gold);
+            border-color: var(--gold);
+        }
+
+        .btn-secondary, .btn-outline {
+            color: var(--navy);
+            background: transparent;
+            border-color: var(--navy);
+        }
+
+        .btn-secondary:hover, .btn-outline:hover {
+            color: var(--white);
+            background: var(--navy);
+        }
+
+        .text-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #9A7948;
+            font-weight: 700;
+            transition: gap .2s ease, color .2s ease;
+        }
+
+        .text-link:hover { gap: 10px; color: var(--navy); }
+
+        /* Forms */
+        .form-shell {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 22px 0;
+        }
+
+        .form-card {
+            padding: clamp(26px, 5vw, 48px);
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: 0 20px 55px rgba(20,43,59,.09);
+        }
+
+        .form-card h1 {
+            font-size: clamp(2rem, 4vw, 2.8rem) !important;
+            margin-top: 12px;
+            margin-bottom: 13px;
+        }
+
+        .form-card > p {
+            margin-bottom: 28px;
+            line-height: 1.75;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin: 0 0 19px;
+        }
+
+        .field label, label {
+            color: var(--navy);
+            font-size: .87rem;
+            font-weight: 700;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 14px;
+            color: var(--text);
+            background: #FFFEFC;
+            border: 1px solid #DEDCD5;
+            border-radius: 9px;
+            outline: none;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        textarea { min-height: 120px; resize: vertical; }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(197,164,109,.16);
+        }
+
+        input::placeholder, textarea::placeholder { color: #A2A9AA; }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 26px;
+        }
+
+        .small-note { color: var(--muted); font-size: .86rem; }
+
+        .notice {
+            margin: 18px 0;
+            padding: 14px 16px;
+            color: #8D3F3F;
+            background: #FFF2F0;
+            border: 1px solid #F0D2CE;
+            border-radius: 9px;
+            font-size: .9rem;
+        }
+
+        .notice p { color: inherit; margin: 3px 0; }
+
+        /* Dashboard metrics */
+        .stat-card {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 150px;
+            padding: 25px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-value {
+            color: var(--navy);
+            font-family: 'Manrope', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .stat-card p { font-size: .88rem; }
+
+        /* Tables */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 17px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: .9rem;
+        }
+
+        th {
+            color: var(--navy);
+            background: #F3F0E9;
+            font-size: .76rem;
+            font-weight: 800;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+        }
+
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: #FCFBF8; }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 11px;
+            color: #715A32;
+            background: #F3EBDD;
+            border: 1px solid #E8D9BE;
+            border-radius: 999px;
+            font-size: .76rem;
+            font-weight: 700;
+        }
+
+        /* Empty states */
+        .empty-state {
+            width: 100%;
+            padding: 48px 24px;
+            text-align: center;
+            background: var(--white);
+            border: 1px dashed #D9D3C8;
+            border-radius: var(--radius);
+        }
+
+        .empty-state h3 { margin: 12px 0 7px; }
+        .empty-state p { max-width: 520px; margin: 0 auto 18px; }
+
+        .empty-icon {
+            width: 58px;
+            height: 58px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 12px;
+            color: var(--navy);
+            background: #F0E9DC;
+            border-radius: 50%;
+            font-size: 1.65rem;
+        }
+
+        /* Django messages */
+        .messages-container {
+            width: min(1200px, calc(100% - 48px));
+            margin: 18px auto 0;
+        }
+
+        .alert {
+            margin-bottom: 10px;
+            padding: 13px 17px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+
+        .alert-success { border-left: 4px solid #438B68; }
+        .alert-error, .alert-danger { border-left: 4px solid #C65B5B; }
+        .alert-warning { border-left: 4px solid var(--gold); }
+        .alert-info { border-left: 4px solid #668AA2; }
+
+        /* Footer */
+        .footer {
+            margin-top: 40px;
+            padding: 42px 24px;
+            color: var(--ivory);
+            background: var(--navy);
+            text-align: center;
+        }
+
+        .footer-brand {
+            margin-bottom: 8px;
+            color: var(--white);
+            font-family: 'Manrope', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .footer p { color: rgba(247,244,238,.76); font-size: .84rem; }
+
+        /* Reveal animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity .7s ease, transform .7s ease;
+        }
+
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .delay-1 { transition-delay: .12s; }
+        .delay-2 { transition-delay: .24s; }
+
+        /* Responsive layouts */
+        @media (max-width: 900px) {
+            .nav-container {
+                width: min(100% - 36px, 1200px);
+                min-height: auto;
+                padding: 15px 0;
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding: 5px 0 9px;
+                gap: 20px;
+            }
+
+            .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .container { padding-top: 52px; padding-bottom: 52px; }
+        }
+
+        @media (max-width: 640px) {
+            .container { width: calc(100% - 36px); padding-top: 38px; padding-bottom: 38px; }
+            .section { padding: 48px 0; }
+            .section-sm { padding: 25px 0 48px; }
+            .page-hero { padding-top: 48px; padding-bottom: 14px; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .card { padding: 22px; }
+            .form-card { padding: 25px 20px; }
+            .form-actions { align-items: stretch; flex-direction: column; }
+            .form-actions .btn { width: 100%; }
+            .messages-container { width: calc(100% - 36px); }
+            .footer { padding: 32px 18px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+            .reveal { opacity: 1; transform: none; }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{% url 'patient:home' %}" class="brand">Aurelia<span>.</span></a>
+
+            <div class="nav-links">
+                <a href="{% url 'patient:home' %}">Home</a>
+                <a href="{% url 'patient:doctors' %}">Doctors</a>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'patient:dashboard' %}">Dashboard</a>
+                    <a href="{% url 'patient:my_appointments' %}">Appointments</a>
+                    <a href="{% url 'patient:conversations' %}">Messages</a>
+                    <a href="{% url 'patient:notifications' %}">Notifications</a>
+                    <a href="{% url 'patient:profile' %}">My Profile</a>
+                    <form method="POST" action="{% url 'patient:logout' %}">
+    {% csrf_token %}
+
+    <button type="submit" class="btn btn-primary">
+        Logout
+    </button>
+</form>
+                {% else %}
+                    <a href="{% url 'patient:login' %}">Login</a>
+                    <a href="{% url 'patient:register' %}" class="nav-button">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-brand">Aurelia<span>.</span></div>
+        <p>Thoughtful healthcare. Better patient experiences.</p>
+        <p style="margin-top:12px;">© {% now "Y" %} Aurelia Care. All rights reserved.</p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const items = document.querySelectorAll(".reveal");
+
+            if ("IntersectionObserver" in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add("visible");
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.10 });
+
+                items.forEach(item => observer.observe(item));
+            } else {
+                items.forEach(item => item.classList.add("visible"));
+            }
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Reschedule appointment | Aurelia Care{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="form-shell">
+        <div class="form-card reveal">
+            <div class="eyebrow">CHANGE YOUR VISIT</div>
+            <h1 style="font-size:2.55rem;margin-top:12px;">Request a new appointment time</h1>
+            <p>Submit a preferred date and time. Changes are subject to doctor confirmation.</p>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% if form.errors %}<div class="notice">{{ form.errors }}</div>{% endif %}
+                <div class="field"><label for="appointment_date">New preferred date</label><input type="date" name="appointment_date" id="appointment_date" placeholder=""></div>
+<div class="field"><label for="appointment_time">New preferred time</label><select name="appointment_time" id="appointment_time"><option value="">Choose new preferred time</option>{% comment %}Populate options from the view or form choices.{% endcomment %}</select></div>
+<div class="field"><label for="reason">Note for doctor</label><textarea name="reason" id="reason" placeholder="Optional note"></textarea></div>
+
+                <div class="form-actions"><button class="btn btn-primary" type="submit">Send reschedule request ↗</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Email verification | Aurelia Care{% endblock %}
+{% block content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">ACCOUNT SECURITY</div>
+    <h1>Verify your email address</h1>
+    <p class="lead">Follow the verification instructions sent to your registered email address.</p>
+</section>
+<section class="container" style="padding-bottom:75px;">
+<div class="card" style="max-width:650px;"><div class="icon-box">✉</div><h3>Check your inbox</h3><p>When email verification is connected, a secure verification link will be sent to your email address. If you have not received it, you can request another link.</p><form method="post">{% csrf_token %}<button class="btn btn-primary" type="submit">Resend verification email</button></form></div>
+</section>
+{% endblock %}

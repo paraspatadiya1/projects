@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Appointment cancellation | Aurelia Care{% endblock %}
+{% block content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">APPOINTMENT UPDATE</div>
+    <h1>Appointment cancellation</h1>
+    <p class="lead">Review the current cancellation information for this appointment.</p>
+</section>
+<section class="container" style="padding-bottom:75px;">
+<div class="card" style="max-width:650px;"><div class="icon-box">✓</div><h3>Appointment status updated</h3><p>{{ appointment.status|default:"Cancellation details will appear here." }}</p><a class="btn btn-primary" href="{% url 'patient:my_appointments' %}">Return to appointments</a></div>
+</section>
+{% endblock %}
