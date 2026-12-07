@@ -1,0 +1,43 @@
+{% extends 'administrator/layout.html' %}
+
+{% block title %}Settings | Administrator{% endblock %}
+
+{% block admin_content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">ADMIN SETTINGS</div>
+    <h1>Profile &amp; security</h1>
+    <p class="lead">Signed in as <strong>{{ user.username }}</strong>{% if user.is_superuser %} (superuser){% endif %}. Last login {{ user.last_login|date:"d M Y, h:i A" }}.</p>
+</section>
+
+<section class="container" style="padding-top:10px;padding-bottom:30px;">
+    <div class="grid grid-2" style="align-items:start;">
+        <div class="card">
+            <div class="eyebrow">ADMIN PROFILE</div>
+            <form method="post" style="margin-top:14px;">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="profile">
+                {% include '_form_fields.html' with form=profile_form %}
+                <div class="form-actions"><button type="submit" class="btn btn-primary">Save profile ↗</button></div>
+            </form>
+        </div>
+        <div class="card">
+            <div class="eyebrow">CHANGE PASSWORD</div>
+            <form method="post" style="margin-top:14px;">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="password">
+                {% include '_form_fields.html' with form=password_form %}
+                <div class="form-actions"><button type="submit" class="btn btn-primary">Update password ↗</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:24px;">
+        <div class="eyebrow">MORE</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+            <a class="btn btn-secondary btn-sm" href="{% url 'administrator:users' %}">Manage users</a>
+            <a class="btn btn-secondary btn-sm" href="{% url 'administrator:activity_logs' %}">View system activity</a>
+            <a class="btn btn-secondary btn-sm" href="{% url 'administrator:activity_logs' %}?category=auth">Login &amp; account logs</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

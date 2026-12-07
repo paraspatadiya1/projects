@@ -1,35 +1,18 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Create your account | Aurelia Care{% endblock %}
 
 {% block content %}
-
 <div class="container">
     <div class="form-shell">
-
         <div class="form-card reveal">
-
             <div class="eyebrow">PATIENT REGISTRATION</div>
+            <h1 style="font-size:2.55rem;margin-top:12px;">A more considered way to manage your care.</h1>
+            <p>Create your patient account to manage appointments and keep your information together.</p>
 
-            <h1 style="font-size:2.55rem;margin-top:12px;">
-                A more considered way to manage your care.
-            </h1>
-
-            <p>
-                Create your patient account to manage appointments
-                and keep your information together.
-            </p>
-
-            <form method="post" enctype="multipart/form-data">
-
+            <form method="post">
                 {% csrf_token %}
-
-                <input
-                    type="hidden"
-                    name="next"
-                    value="{{ next }}"
-                >
+                <input type="hidden" name="next" value="{{ next }}">
 
                 {% if form.non_field_errors %}
                     <div class="notice">
@@ -39,10 +22,8 @@
                     </div>
                 {% endif %}
 
-                <!-- FULL NAME -->
                 <div class="field">
                     <label for="full_name">Full name</label>
-
                     <input
                         type="text"
                         name="full_name"
@@ -52,54 +33,47 @@
                         autocomplete="name"
                         required
                     >
-
                     {% for error in form.full_name.errors %}
-                        <p class="small-note">{{ error }}</p>
+                        <p class="field-error">{{ error }}</p>
                     {% endfor %}
                 </div>
 
-                <!-- EMAIL -->
-                <div class="field">
-                    <label for="email">Email address</label>
+                <div class="grid grid-2" style="gap:16px;">
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input
+                            type="email"
+                            name="email"
+                            id="email"
+                            placeholder="you@example.com"
+                            value="{{ form.email.value|default:'' }}"
+                            autocomplete="email"
+                            required
+                        >
+                        {% for error in form.email.errors %}
+                            <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
 
-                    <input
-                        type="email"
-                        name="email"
-                        id="email"
-                        placeholder="you@example.com"
-                        value="{{ form.email.value|default:'' }}"
-                        autocomplete="email"
-                        required
-                    >
-
-                    {% for error in form.email.errors %}
-                        <p class="small-note">{{ error }}</p>
-                    {% endfor %}
+                    <div class="field">
+                        <label for="username">Username</label>
+                        <input
+                            type="text"
+                            name="username"
+                            id="username"
+                            placeholder="Choose a username"
+                            value="{{ form.username.value|default:'' }}"
+                            autocomplete="username"
+                            required
+                        >
+                        {% for error in form.username.errors %}
+                            <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
                 </div>
 
-                <!-- USERNAME -->
-                <div class="field">
-                    <label for="username">Username</label>
-
-                    <input
-                        type="text"
-                        name="username"
-                        id="username"
-                        placeholder="Choose a username"
-                        value="{{ form.username.value|default:'' }}"
-                        autocomplete="username"
-                        required
-                    >
-
-                    {% for error in form.username.errors %}
-                        <p class="small-note">{{ error }}</p>
-                    {% endfor %}
-                </div>
-
-                <!-- PHONE -->
                 <div class="field">
                     <label for="phone">Phone number</label>
-
                     <input
                         type="tel"
                         name="phone"
@@ -108,72 +82,54 @@
                         value="{{ form.phone.value|default:'' }}"
                         autocomplete="tel"
                     >
-
                     {% for error in form.phone.errors %}
-                        <p class="small-note">{{ error }}</p>
+                        <p class="field-error">{{ error }}</p>
                     {% endfor %}
                 </div>
 
-                <!-- PASSWORD -->
-                <div class="field">
-                    <label for="password1">Password</label>
+                <div class="grid grid-2" style="gap:16px;">
+                    <div class="field">
+                        <label for="password1">Password</label>
+                        <input
+                            type="password"
+                            name="password1"
+                            id="password1"
+                            placeholder="Create a password"
+                            autocomplete="new-password"
+                            required
+                        >
+                        {% for error in form.password1.errors %}
+                            <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
 
-                    <input
-                        type="password"
-                        name="password1"
-                        id="password1"
-                        placeholder="Create a password"
-                        autocomplete="new-password"
-                        required
-                    >
-
-                    {% for error in form.password1.errors %}
-                        <p class="small-note">{{ error }}</p>
-                    {% endfor %}
+                    <div class="field">
+                        <label for="password2">Confirm password</label>
+                        <input
+                            type="password"
+                            name="password2"
+                            id="password2"
+                            placeholder="Enter password again"
+                            autocomplete="new-password"
+                            required
+                        >
+                        {% for error in form.password2.errors %}
+                            <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
                 </div>
 
-                <!-- CONFIRM PASSWORD -->
-                <div class="field">
-                    <label for="password2">Confirm password</label>
-
-                    <input
-                        type="password"
-                        name="password2"
-                        id="password2"
-                        placeholder="Enter password again"
-                        autocomplete="new-password"
-                        required
-                    >
-
-                    {% for error in form.password2.errors %}
-                        <p class="small-note">{{ error }}</p>
-                    {% endfor %}
-                </div>
-
-                <!-- SUBMIT -->
                 <div class="form-actions">
-
-                    <button
-                        class="btn btn-primary"
-                        type="submit"
-                    >
-                        Create account ↗
-                    </button>
-
+                    <button class="btn btn-primary" type="submit">Create account ↗</button>
                     <span class="small-note">
                         Already registered?
-
-                        <a href="{% url 'patient:login' %}?next={{ next|urlencode }}">
-                            Log in
-                        </a>
+                        <a class="text-link" href="{% url 'patient:login' %}?next={{ next|urlencode }}">Log in</a>
                     </span>
-
                 </div>
-
             </form>
 
+            {% include '_portal_links.html' with current='patient' %}
         </div>
     </div>
 </div>
-
 {% endblock %}

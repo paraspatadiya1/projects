@@ -1,21 +1,123 @@
 {% extends 'base.html' %}
+
 {% block title %}Share feedback | Aurelia Care{% endblock %}
+
+{% block extra_css %}
+<style>
+    .star-picker {
+        display: flex;
+        gap: 8px;
+        margin: 4px 0 8px;
+    }
+
+    .star-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #FFFEFC;
+        font-size: 1.35rem;
+        color: #C7C1B5;
+        display: grid;
+        place-items: center;
+        transition: transform .2s ease, color .2s ease, border-color .2s ease, background .2s ease;
+    }
+
+    .star-btn.active {
+        color: #C5A46D;
+        background: #FFF9EE;
+        border-color: #C5A46D;
+        transform: translateY(-2px) scale(1.04);
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container">
     <div class="form-shell">
         <div class="form-card reveal">
             <div class="eyebrow">DOCTOR FEEDBACK</div>
-            <h1 style="font-size:2.55rem;margin-top:12px;">Share your experience</h1>
-            <p>If you have completed an appointment, you may leave feedback about your experience. Please keep comments respectful and relevant.</p>
-            <form method="post" enctype="multipart/form-data">
-                {% csrf_token %}
-                {% if form.errors %}<div class="notice">{{ form.errors }}</div>{% endif %}
-                <div class="field"><label for="rating">Rating</label><select name="rating" id="rating"><option value="">Choose rating</option>{% comment %}Populate options from the view or form choices.{% endcomment %}</select></div>
-<div class="field"><label for="comment">Your comments</label><textarea name="comment" id="comment" placeholder="Write your feedback"></textarea></div>
+            <h1 style="font-size:2.55rem;margin-top:12px;">
+                {% if existing_review %}Update your review{% else %}Share your experience{% endif %}
+            </h1>
+            <p>
+                Reviewing <strong>Dr. {{ doctor.name }}</strong> ({{ doctor.specialization }}).
+                Please keep feedback respectful, accurate, and helpful for other patients.
+            </p>
 
-                <div class="form-actions"><button class="btn btn-primary" type="submit">Submit review ↗</button></div>
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.errors %}
+                    <div class="notice">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="field">
+                    <label for="rating">Rating</label>
+                    <div class="star-picker" id="star-picker" aria-label="Choose rating">
+                        <button type="button" class="star-btn" data-val="1">★</button>
+                        <button type="button" class="star-btn" data-val="2">★</button>
+                        <button type="button" class="star-btn" data-val="3">★</button>
+                        <button type="button" class="star-btn" data-val="4">★</button>
+                        <button type="button" class="star-btn" data-val="5">★</button>
+                    </div>
+                    <select name="rating" id="rating" required>
+                        <option value="">Choose rating</option>
+                        {% for value, label in rating_choices %}
+                            <option value="{{ value }}" {% if selected_rating == value|stringformat:"s" %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="comment">Your comments</label>
+                    <textarea name="comment" id="comment" placeholder="Write your feedback about the consultation..." required>{{ comment_value }}</textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">
+                        {% if existing_review %}Update review ↗{% else %}Submit review ↗{% endif %}
+                    </button>
+                    <a href="{% url 'patient:doctor_details' doctor.id %}" class="btn btn-secondary">Back to doctor</a>
+                </div>
             </form>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const select = document.getElementById("rating");
+    const stars = document.querySelectorAll(".star-btn");
+
+    function paintStars(val) {
+        const num = parseInt(val || "0", 10);
+        stars.forEach(btn => {
+            btn.classList.toggle("active", parseInt(btn.dataset.val, 10) <= num);
+        });
+    }
+
+    stars.forEach(btn => {
+        btn.addEventListener("click", function () {
+            if (select) select.value = btn.dataset.val;
+            paintStars(btn.dataset.val);
+        });
+    });
+
+    if (select) {
+        select.addEventListener("change", () => paintStars(select.value));
+        paintStars(select.value);
+    }
+});
+</script>
 {% endblock %}

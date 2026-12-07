@@ -1,0 +1,22 @@
+{# Cross-links between the three portals. Usage: {% include '_portal_links.html' with current='patient' %} #}
+<div style="margin-top:24px;padding-top:18px;border-top:1px solid var(--border);">
+    <div class="eyebrow" style="margin-bottom:10px;">Switch portal</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 22px;">
+        {% if current == 'patient' %}
+            <a class="text-link" href="{% url 'patient:login' %}"><strong>Patient Login</strong></a>
+            <a class="text-link" href="{% url 'patient:register' %}">Create Patient Account</a>
+            <a class="text-link" href="{% url 'doctor:login' %}">Doctor Login</a>
+            <a class="text-link" href="{% url 'doctor:register' %}">Doctor Signup</a>
+            <a class="text-link" href="{% url 'administrator:login' %}">Administrator Login</a>
+        {% elif current == 'doctor' %}
+            <a class="text-link" href="{% url 'doctor:login' %}"><strong>Doctor Login</strong></a>
+            <a class="text-link" href="{% url 'doctor:register' %}">Doctor Signup</a>
+            <a class="text-link" href="{% url 'patient:login' %}">Patient Login</a>
+            <a class="text-link" href="{% url 'administrator:login' %}">Administrator Login</a>
+        {% else %}
+            <a class="text-link" href="{% url 'administrator:login' %}"><strong>Administrator Login</strong></a>
+            <a class="text-link" href="{% url 'patient:login' %}">Patient Login</a>
+            <a class="text-link" href="{% url 'doctor:login' %}">Doctor Login</a>
+        {% endif %}
+    </div>
+</div>

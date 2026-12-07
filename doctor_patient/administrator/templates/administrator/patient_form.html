@@ -1,0 +1,28 @@
+{% extends 'administrator/layout.html' %}
+
+{% block title %}{% if mode == 'add' %}Add patient{% else %}Edit patient{% endif %} | Administrator{% endblock %}
+
+{% block admin_content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">PATIENT MANAGEMENT</div>
+    <h1>{% if mode == 'add' %}Add a new patient{% else %}Edit {{ patient_profile.user.get_full_name|default:patient_profile.user.username }}{% endif %}</h1>
+    <p class="lead">{% if mode == 'add' %}Creates one login account and its patient profile.{% else %}Update contact details and account status.{% endif %}</p>
+</section>
+
+<section class="container" style="padding-top:10px;padding-bottom:30px;">
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+            {% include '_form_fields.html' with form=form %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">{% if mode == 'add' %}Create patient{% else %}Save changes{% endif %} ↗</button>
+                {% if mode == 'add' %}
+                    <a href="{% url 'administrator:patients' %}" class="btn btn-secondary">Cancel</a>
+                {% else %}
+                    <a href="{% url 'administrator:patient_details' patient_profile.id %}" class="btn btn-secondary">Cancel</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

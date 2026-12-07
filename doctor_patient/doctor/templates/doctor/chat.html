@@ -1,0 +1,50 @@
+{% extends 'doctor/layout.html' %}
+
+{% block title %}Chat with {{ patient.get_full_name|default:patient.username }} | Aurelia Care{% endblock %}
+
+{% block doctor_content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">DOCTOR-PATIENT CHAT</div>
+    <h1>Chat with {{ patient.get_full_name|default:patient.username }}</h1>
+    <div style="margin-top:12px;">
+        <a href="{% url 'doctor:conversations' %}" class="text-link">← All patient conversations</a>
+    </div>
+</section>
+
+<section class="container" style="padding-top:10px;padding-bottom:75px;">
+    <div class="card card-3d" style="max-width:880px;">
+        <div id="doc-chat-scroll" style="height:380px;overflow-y:auto;padding:16px;background:#FAF8F4;border:1px solid var(--border);border-radius:16px;margin-bottom:20px;">
+            {% for message in messages_list %}
+                <div style="max-width:76%;padding:13px 17px;border-radius:16px;background:{% if message.sender_id == request.user.id %}linear-gradient(135deg, var(--navy), #1E4159);color:#FFFFFF{% else %}#FFFFFF;color:var(--ink);border:1px solid var(--border){% endif %};margin:10px 0 10px {% if message.sender_id == request.user.id %}auto{% else %}0{% endif %};">
+                    <p style="margin:0;color:{% if message.sender_id == request.user.id %}#FFFFFF{% else %}var(--ink){% endif %};">{{ message.content|linebreaksbr }}</p>
+                    <small style="display:block;margin-top:6px;opacity:.75;font-size:.75rem;">
+                        {% if message.sender_id == request.user.id %}You{% else %}{{ patient.get_full_name|default:patient.username }}{% endif %} · {{ message.created_at|date:"d M, h:i A" }}
+                    </small>
+                </div>
+            {% empty %}
+                <div class="empty-state" style="border:0;background:transparent;">
+                    <p>No messages yet. Send the first reply below.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="field">
+                <label for="message">Write a reply</label>
+                <textarea id="message" name="message" rows="3" placeholder="Write your reply to the patient..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Send reply ↗</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const box = document.getElementById("doc-chat-scroll");
+    if (box) box.scrollTop = box.scrollHeight;
+});
+</script>
+{% endblock %}

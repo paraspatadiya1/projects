@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Registration | Aurelia Care{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-shell">
+        <div class="form-card reveal">
+            <div class="eyebrow">MEDICAL PROFESSIONAL</div>
+            <h1 style="font-size:2.4rem;margin-top:12px;">Join Aurelia Care as a Doctor</h1>
+            <p>Create your doctor profile. Your listing goes live after administrator approval.</p>
+
+            <form method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="notice">
+                        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="grid grid-2" style="gap:16px;">
+                    <div class="field">
+                        <label for="{{ form.full_name.id_for_label }}">Full name</label>
+                        {{ form.full_name }}
+                        {% for e in form.full_name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.username.id_for_label }}">Username</label>
+                        {{ form.username }}
+                        {% for e in form.username.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="grid grid-2" style="gap:16px;">
+                    <div class="field">
+                        <label for="{{ form.email.id_for_label }}">Email</label>
+                        {{ form.email }}
+                        {% for e in form.email.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.phone.id_for_label }}">Phone</label>
+                        {{ form.phone }}
+                        {% for e in form.phone.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="grid grid-2" style="gap:16px;">
+                    <div class="field">
+                        <label for="{{ form.specialization.id_for_label }}">Specialization</label>
+                        {{ form.specialization }}
+                        {% for e in form.specialization.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.qualification.id_for_label }}">Qualification</label>
+                        {{ form.qualification }}
+                        {% for e in form.qualification.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="grid grid-3" style="gap:16px;">
+                    <div class="field">
+                        <label for="{{ form.experience.id_for_label }}">Experience (yrs)</label>
+                        {{ form.experience }}
+                        {% for e in form.experience.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.consultation_fee.id_for_label }}">Consultation fee (₹)</label>
+                        {{ form.consultation_fee }}
+                        {% for e in form.consultation_fee.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.license_number.id_for_label }}">License number</label>
+                        {{ form.license_number }}
+                        {% for e in form.license_number.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="grid grid-3" style="gap:16px;">
+                    <div class="field">
+                        <label for="{{ form.clinic_name.id_for_label }}">Clinic name</label>
+                        {{ form.clinic_name }}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.city.id_for_label }}">City</label>
+                        {{ form.city }}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.state.id_for_label }}">State</label>
+                        {{ form.state }}
+                    </div>
+                </div>
+
+                <div class="grid grid-2" style="gap:16px;">
+                    <div class="field">
+                        <label for="{{ form.password1.id_for_label }}">Password</label>
+                        {{ form.password1 }}
+                        {% for e in form.password1.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+                        {{ form.password2 }}
+                        {% for e in form.password2.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Create doctor account ↗</button>
+                    <a href="{% url 'doctor:login' %}" class="text-link">Already registered? Sign in</a>
+                </div>
+            </form>
+
+            {% include '_portal_links.html' with current='doctor' %}
+        </div>
+    </div>
+</div>
+{% endblock %}

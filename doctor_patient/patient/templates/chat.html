@@ -1,17 +1,61 @@
 {% extends 'base.html' %}
-{% block title %}Conversation | Aurelia Care{% endblock %}
+
+{% block title %}Conversation with Dr. {{ doctor.name }} | Aurelia Care{% endblock %}
+
 {% block content %}
 <section class="container page-hero reveal">
     <div class="eyebrow">PRIVATE MESSAGES</div>
-    <h1>Conversation with Dr. {{ doctor.user.get_full_name }}</h1>
-    <p class="lead">Use this space for appointment-related communication. Avoid sharing urgent medical emergencies here.</p>
+    <h1>Conversation with Dr. {{ doctor.name }}</h1>
+    <p class="lead">
+        {{ doctor.specialization }} · Use this space for appointment-related communication. Avoid urgent medical emergencies here.
+    </p>
+    <div style="margin-top:14px;display:flex;gap:18px;flex-wrap:wrap;">
+        <a href="{% url 'patient:conversations' %}" class="text-link">← All conversations</a>
+        <a href="{% url 'patient:doctor_details' doctor.id %}" class="text-link">View doctor profile →</a>
+    </div>
 </section>
-<section class="container" style="padding-bottom:75px;">
-<div class="card" style="max-width:850px;">
-<div style="height:350px;overflow:auto;padding:12px;background:#faf9f6;border-radius:15px;margin-bottom:18px;">
-{% for message in messages_list %}<div style="max-width:78%;padding:13px 16px;border-radius:14px;background:{% if message.sender_id == request.user.id %}#e9e0d1{% else %}#fff{% endif %};margin:10px 0 10px {% if message.sender_id == request.user.id %}auto{% else %}0{% endif %};"><p style="margin:0;color:var(--ink);">{{ message.content }}</p><small>{{ message.created_at }}</small></div>{% empty %}<div class="empty-state"><p>No messages in this conversation yet.</p></div>{% endfor %}
-</div>
-<form method="post">{% csrf_token %}<div class="field"><label for="message">Write a message</label><textarea id="message" name="message" placeholder="Write your message..." required></textarea></div><button class="btn btn-primary" type="submit">Send message ↗</button></form>
-</div>
+
+<section class="container" style="padding-top:10px;padding-bottom:75px;">
+    <div class="card card-3d" style="max-width:880px;">
+        <div id="chat-scroll" style="height:380px;overflow-y:auto;padding:16px;background:#FAF8F4;border:1px solid var(--border);border-radius:16px;margin-bottom:20px;">
+            {% for message in messages_list %}
+                <div style="max-width:76%;padding:13px 17px;border-radius:16px;box-shadow:0 4px 12px rgba(20,43,59,0.06);background:{% if message.sender_id == request.user.id %}linear-gradient(135deg, var(--navy), #1E4159);color:#FFFFFF{% else %}#FFFFFF;color:var(--ink);border:1px solid var(--border){% endif %};margin:10px 0 10px {% if message.sender_id == request.user.id %}auto{% else %}0{% endif %};">
+                    <p style="margin:0;color:{% if message.sender_id == request.user.id %}#FFFFFF{% else %}var(--ink){% endif %};">
+                        {{ message.content|linebreaksbr }}
+                    </p>
+                    <small style="display:block;margin-top:6px;opacity:0.75;font-size:.75rem;">
+                        {% if message.sender_id == request.user.id %}You{% else %}Dr. {{ doctor.name }}{% endif %} · {{ message.created_at|date:"d M, h:i A" }}
+                    </small>
+                </div>
+            {% empty %}
+                <div class="empty-state" style="border:0;background:transparent;">
+                    <div class="empty-icon">✉</div>
+                    <h3>Start the conversation</h3>
+                    <p>Send a message below to reach Dr. {{ doctor.name }}.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="field">
+                <label for="message">Write a message</label>
+                <textarea id="message" name="message" rows="3" placeholder="Write your message to Dr. {{ doctor.name }}..." required></textarea>
+            </div>
+            <div class="form-actions" style="margin-top:12px;">
+                <button class="btn btn-primary" type="submit">Send message ↗</button>
+                <a class="btn btn-secondary" href="{% url 'patient:book_appointment' doctor.id %}">Book Appointment</a>
+            </div>
+        </form>
+    </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const box = document.getElementById("chat-scroll");
+    if (box) box.scrollTop = box.scrollHeight;
+});
+</script>
 {% endblock %}

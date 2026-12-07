@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Administrator Login | Aurelia Care{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-shell">
+        <div class="form-card reveal">
+            <div class="eyebrow">ADMINISTRATOR CONSOLE</div>
+            <h1 style="font-size:2.4rem;margin-top:12px;">Administrator sign in</h1>
+            <p>Manage doctor approvals, platform appointments, and patient accounts.</p>
+
+            {% if error %}
+                <div class="notice"><p>{{ error }}</p></div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="field">
+                    <label for="username">Admin username or email</label>
+                    <input type="text" id="username" name="username" value="{{ identifier }}" placeholder="Enter admin username" required>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter password" required>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Sign in to Console ↗</button>
+                    <a href="{% url 'patient:home' %}" class="text-link">Return home</a>
+                </div>
+            </form>
+
+            {% include '_portal_links.html' with current='admin' %}
+        </div>
+    </div>
+</div>
+{% endblock %}

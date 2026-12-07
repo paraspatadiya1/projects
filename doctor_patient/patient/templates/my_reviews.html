@@ -1,15 +1,46 @@
 {% extends 'base.html' %}
+
 {% block title %}My reviews | Aurelia Care{% endblock %}
+
 {% block content %}
 <section class="container page-hero reveal">
     <div class="eyebrow">YOUR FEEDBACK</div>
     <h1>Reviews you've submitted</h1>
-    <p class="lead">Review the feedback associated with your patient account.</p>
+    <p class="lead">Review, edit, or manage the feedback associated with your patient account.</p>
 </section>
-<section class="container" style="padding-bottom:75px;">
-<div class="grid">
-{% for review in reviews %}<article class="card"><div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;"><strong>{{ review.doctor }}</strong><span class="pill">{{ review.rating }} / 5</span></div><p style="margin-top:12px;">{{ review.comment }}</p><small>{{ review.created_at }}</small></article>
-{% empty %}<div class="empty-state"><div class="empty-icon">☆</div><h3>No reviews yet</h3><p>Reviews you submit after eligible appointments will appear here. No sample reviews are displayed.</p></div>{% endfor %}
-</div>
+
+<section class="container" style="padding-top:10px;padding-bottom:75px;">
+    <div class="grid grid-2">
+        {% for review in reviews %}
+            <article class="card card-hover reveal">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+                    <div>
+                        <div class="eyebrow">{{ review.doctor.specialization }}</div>
+                        <h3 style="margin-top:4px;">Dr. {{ review.doctor.name }}</h3>
+                    </div>
+                    <span class="pill">★ {{ review.rating }} / 5</span>
+                </div>
+
+                <p style="margin-top:12px;">{{ review.comment }}</p>
+                <small class="small-note">Submitted on {{ review.created_at|date:"d M Y" }}</small>
+
+                <div class="form-actions" style="margin-top:18px;justify-content:flex-start;">
+                    <a href="{% url 'patient:add_review' review.doctor.id %}" class="btn btn-secondary btn-sm">Edit Review</a>
+                    <form method="post" style="margin:0;" onsubmit="return confirm('Delete this review?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="review_id" value="{{ review.id }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state" style="grid-column:1 / -1;">
+                <div class="empty-icon">☆</div>
+                <h3>No reviews yet</h3>
+                <p>Share your experience after visiting any of our specialists.</p>
+                <a href="{% url 'patient:doctors' %}" class="btn btn-primary">Explore doctors ↗</a>
+            </div>
+        {% endfor %}
+    </div>
 </section>
 {% endblock %}

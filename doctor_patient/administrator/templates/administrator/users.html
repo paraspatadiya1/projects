@@ -1,0 +1,75 @@
+{% extends 'administrator/layout.html' %}
+
+{% block title %}Users | Administrator{% endblock %}
+
+{% block admin_content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">USER MANAGEMENT</div>
+    <h1>All users</h1>
+    <p class="lead">Every login account in the system, whatever the role.</p>
+</section>
+
+<section class="container" style="padding-top:10px;padding-bottom:30px;">
+    <div class="filter-tabs">
+        <a href="?role=all&q={{ q|urlencode }}" class="filter-tab {% if role == 'all' %}active{% endif %}">All</a>
+        <a href="?role=patient&q={{ q|urlencode }}" class="filter-tab {% if role == 'patient' %}active{% endif %}">Patients</a>
+        <a href="?role=doctor&q={{ q|urlencode }}" class="filter-tab {% if role == 'doctor' %}active{% endif %}">Doctors</a>
+        <a href="?role=admin&q={{ q|urlencode }}" class="filter-tab {% if role == 'admin' %}active{% endif %}">Administrators</a>
+    </div>
+
+    <form method="get" class="toolbar">
+        <input type="hidden" name="role" value="{{ role }}">
+        <div class="field"><label for="q">Search</label><input type="text" id="q" name="q" value="{{ q }}" placeholder="Username, name or email"></div>
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        <a href="{% url 'administrator:users' %}" class="btn btn-secondary btn-sm">Reset</a>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td><strong>{{ u.get_full_name|default:u.username }}</strong><br><small class="small-note">@{{ u.username }}</small></td>
+                        <td>{{ u.email|default:"—" }}</td>
+                        <td>
+                            {% if u.is_superuser %}<span class="pill pill-completed">Superuser</span>
+                            {% elif u.is_staff %}<span class="pill pill-completed">Admin</span>{% endif %}
+                            {% if u.doctor_profile %}<span class="pill pill-confirmed">Doctor</span>{% endif %}
+                            {% if u.patient_profile %}<span class="pill pill-pending">Patient</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if u.account_control.is_blocked %}<span class="pill pill-cancelled">Blocked</span>
+                            {% elif not u.is_active %}<span class="pill pill-pending">Deactivated</span>
+                            {% else %}<span class="pill pill-confirmed">Active</span>{% endif %}
+                        </td>
+                        <td>{{ u.last_login|date:"d M Y, h:i A"|default:"Never" }}</td>
+                        <td>
+                            {% if u.id == request.user.id %}
+                                <small class="small-note">This is you</small>
+                            {% elif u.is_superuser and not request.user.is_superuser %}
+                                <small class="small-note">Superuser</small>
+                            {% else %}
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                    <form method="post" action="{% url 'administrator:user_toggle_block' u.id %}" class="inline-form">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-secondary btn-sm">{% if u.account_control.is_blocked %}Unblock{% else %}Block{% endif %}</button>
+                                    </form>
+                                    <form method="post" action="{% url 'administrator:user_toggle_active' u.id %}" class="inline-form">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-secondary btn-sm">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                                    </form>
+                                    {% if u.patient_profile %}<a class="btn btn-secondary btn-sm" href="{% url 'administrator:patient_details' u.patient_profile.id %}">Open</a>
+                                    {% elif u.doctor_profile %}<a class="btn btn-secondary btn-sm" href="{% url 'administrator:doctor_details' u.doctor_profile.id %}">Open</a>{% endif %}
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6">No users match these filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

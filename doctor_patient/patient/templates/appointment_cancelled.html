@@ -1,12 +1,54 @@
 {% extends 'base.html' %}
+
 {% block title %}Appointment cancellation | Aurelia Care{% endblock %}
+
 {% block content %}
 <section class="container page-hero reveal">
     <div class="eyebrow">APPOINTMENT UPDATE</div>
     <h1>Appointment cancellation</h1>
-    <p class="lead">Review the current cancellation information for this appointment.</p>
+    <p class="lead">
+        {% if appointment.status == 'Cancelled' %}
+            This appointment has been cancelled. Review the confirmation details below.
+        {% else %}
+            Confirm whether you would like to cancel your appointment with Dr. {{ appointment.doctor.name }}.
+        {% endif %}
+    </p>
 </section>
-<section class="container" style="padding-bottom:75px;">
-<div class="card" style="max-width:650px;"><div class="icon-box">✓</div><h3>Appointment status updated</h3><p>{{ appointment.status|default:"Cancellation details will appear here." }}</p><a class="btn btn-primary" href="{% url 'patient:my_appointments' %}">Return to appointments</a></div>
+
+<section class="container" style="padding-top:10px;padding-bottom:75px;">
+    <div class="card card-3d" style="max-width:680px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+            <div class="icon-box" style="margin:0;">{% if appointment.status == 'Cancelled' %}✓{% else %}!{% endif %}</div>
+            <span class="pill pill-{{ appointment.status|lower }}">{{ appointment.status }}</span>
+        </div>
+
+        {% if appointment.status == 'Cancelled' %}
+            <h3>Appointment cancelled</h3>
+            <p>
+                Your appointment with <strong>Dr. {{ appointment.doctor.name }}</strong> scheduled for
+                <strong>{{ appointment.appointment_date|date:"d M Y" }}</strong> at
+                <strong>{{ appointment.appointment_time|time:"h:i A" }}</strong> is now cancelled.
+            </p>
+            <div class="form-actions" style="justify-content:flex-start;">
+                <a class="btn btn-primary" href="{% url 'patient:my_appointments' %}">Return to appointments</a>
+                <a class="btn btn-secondary" href="{% url 'patient:book_appointment' appointment.doctor.id %}">Book new time</a>
+            </div>
+        {% elif appointment.status == 'Pending' or appointment.status == 'Confirmed' %}
+            <h3>Cancel appointment #{{ appointment.id }}?</h3>
+            <p>
+                Doctor: <strong>Dr. {{ appointment.doctor.name }}</strong> ({{ appointment.doctor.specialization }})<br>
+                Scheduled: <strong>{{ appointment.appointment_date|date:"d M Y" }}</strong> at <strong>{{ appointment.appointment_time|time:"h:i A" }}</strong>
+            </p>
+            <form method="post" class="form-actions" style="justify-content:flex-start;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Confirm Cancellation</button>
+                <a class="btn btn-secondary" href="{% url 'patient:appointment_details' appointment.id %}">Keep Appointment</a>
+            </form>
+        {% else %}
+            <h3>Appointment cannot be cancelled</h3>
+            <p>Completed appointments cannot be cancelled.</p>
+            <a class="btn btn-primary" href="{% url 'patient:appointment_details' appointment.id %}">View appointment</a>
+        {% endif %}
+    </div>
 </section>
 {% endblock %}

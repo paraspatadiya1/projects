@@ -1,143 +1,118 @@
-
 {% extends 'base.html' %}
 
 {% block title %}My Profile | Aurelia Care{% endblock %}
 
 {% block content %}
-
 <section class="container page-hero reveal">
     <div class="eyebrow">PERSONAL DETAILS</div>
     <h1>Your patient profile</h1>
     <p class="lead">
-        Review and manage the personal information associated with your account.
+        Review and manage the personal, medical, and emergency information associated with your account.
     </p>
 </section>
 
-<section class="container" style="padding-top:15px;padding-bottom:75px;">
-
-    <div class="card reveal" style="max-width:900px;margin:auto;">
-
+<section class="container" style="padding-top:10px;padding-bottom:75px;">
+    <div class="card card-3d reveal" style="max-width:920px;margin:auto;">
         <!-- PROFILE HEADER -->
-
         <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;">
-
             {% if profile.profile_picture %}
-
                 <img
                     src="{{ profile.profile_picture.url }}"
                     alt="Patient profile picture"
-                    style="width:115px;height:115px;object-fit:cover;border-radius:50%;border:4px solid var(--ivory);">
-
+                    style="width:115px;height:115px;object-fit:cover;border-radius:50%;border:4px solid var(--ivory);box-shadow:var(--shadow);"
+                >
             {% else %}
-
-                <div class="icon-box"
-                     style="width:115px;height:115px;border-radius:50%;font-size:2.5rem;margin:0;">
+                <div class="icon-box" style="width:115px;height:115px;border-radius:50%;font-size:2.5rem;margin:0;">
                     ◎
                 </div>
-
             {% endif %}
 
-            <div style="flex:1;min-width:200px;">
-
-                <div class="eyebrow">PATIENT ACCOUNT</div>
-
-                <h2 style="font-size:1.8rem;margin:8px 0;">
-                    {{ request.user.get_full_name|default:request.user.username }}
-                </h2>
-
-                <p>{{ request.user.email }}</p>
-
-                <div style="margin-top:16px;">
-                    <a class="btn btn-primary"
-                       href="{% url 'patient:edit_profile' %}">
-                        Edit Profile ↗
-                    </a>
+            <div style="flex:1;min-width:220px;">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <div class="eyebrow">PATIENT ACCOUNT</div>
+                    {% if profile.email_verified %}
+                        <span class="pill pill-confirmed">Email Verified</span>
+                    {% else %}
+                        <span class="pill pill-pending">Email Unverified</span>
+                    {% endif %}
                 </div>
 
-            </div>
+                <h2 style="font-size:1.85rem;margin:8px 0 4px;">
+                    {{ request.user.get_full_name|default:request.user.username }}
+                </h2>
+                <p>{{ request.user.email|default:"No email set" }}</p>
 
+                <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
+                    <a class="btn btn-primary btn-sm" href="{% url 'patient:edit_profile' %}">Edit Profile ↗</a>
+                    {% if not profile.email_verified %}
+                        <a class="btn btn-secondary btn-sm" href="{% url 'patient:email_verification' %}">Verify Email</a>
+                    {% endif %}
+                </div>
+            </div>
         </div>
 
         <hr style="border:0;border-top:1px solid var(--line);margin:32px 0;">
 
         <!-- PERSONAL INFORMATION -->
-
         <div class="eyebrow">PERSONAL INFORMATION</div>
-
         <h3 style="margin:10px 0 22px;">Basic details</h3>
 
         <div class="grid grid-2">
-
             <div>
                 <span class="eyebrow">Full name</span>
                 <p>{{ request.user.get_full_name|default:"Not added" }}</p>
             </div>
-
             <div>
                 <span class="eyebrow">Email address</span>
                 <p>{{ request.user.email|default:"Not added" }}</p>
             </div>
-
             <div>
                 <span class="eyebrow">Phone number</span>
                 <p>{{ profile.phone|default:"Not added" }}</p>
             </div>
-
             <div>
                 <span class="eyebrow">Date of birth</span>
                 <p>{{ profile.date_of_birth|default:"Not added" }}</p>
             </div>
-
             <div>
                 <span class="eyebrow">Gender</span>
                 <p>{{ profile.gender|default:"Not added" }}</p>
             </div>
-
             <div>
                 <span class="eyebrow">Blood group</span>
                 <p>{{ profile.blood_group|default:"Not added" }}</p>
             </div>
-
         </div>
 
         <hr style="border:0;border-top:1px solid var(--line);margin:30px 0;">
 
         <!-- ADDRESS INFORMATION -->
-
         <div class="eyebrow">ADDRESS INFORMATION</div>
-
         <h3 style="margin:10px 0 22px;">Residential details</h3>
 
         <div class="grid grid-2">
-
             <div>
                 <span class="eyebrow">City</span>
                 <p>{{ profile.city|default:"Not added" }}</p>
             </div>
-
             <div>
                 <span class="eyebrow">State</span>
                 <p>{{ profile.state|default:"Not added" }}</p>
             </div>
-
             <div>
                 <span class="eyebrow">Pincode</span>
                 <p>{{ profile.pincode|default:"Not added" }}</p>
             </div>
-
             <div>
                 <span class="eyebrow">Address</span>
                 <p>{{ profile.address|default:"Not added" }}</p>
             </div>
-
         </div>
 
         <hr style="border:0;border-top:1px solid var(--line);margin:30px 0;">
 
         <!-- EMERGENCY CONTACT -->
-
         <div class="eyebrow">EMERGENCY INFORMATION</div>
-
         <h3 style="margin:10px 0 18px;">Emergency contact</h3>
 
         <div>
@@ -146,14 +121,10 @@
         </div>
 
         <div style="margin-top:30px;">
-            <a class="btn btn-secondary"
-               href="{% url 'patient:edit_profile' %}">
+            <a class="btn btn-secondary" href="{% url 'patient:edit_profile' %}">
                 Update personal information
             </a>
         </div>
-
     </div>
-
 </section>
-
 {% endblock %}

@@ -1,16 +1,110 @@
 {% extends 'base.html' %}
-{% block title %}Appointment details | Aurelia Care{% endblock %}
+
+{% block title %}Appointment #{{ appointment.id }} | Aurelia Care{% endblock %}
+
 {% block content %}
 <section class="container page-hero reveal">
-    <div class="eyebrow">VISIT DETAILS</div>
-    <h1>Appointment information</h1>
-    <p class="lead">Review the details and current status of this appointment.</p>
+    <div class="eyebrow">APPOINTMENT DETAILS</div>
+    <h1>Visit with Dr. {{ appointment.doctor.name }}</h1>
+    <p class="lead">
+        Review appointment timing, clinic details, and manage your visit status.
+    </p>
+    <div style="margin-top:14px;">
+        <a href="{% url 'patient:my_appointments' %}" class="text-link">← Back to my appointments</a>
+    </div>
 </section>
-<section class="container" style="padding-bottom:75px;">
-<div class="card" style="max-width:760px;"><div class="grid grid-2">
-<div><span class="eyebrow">Doctor</span><p>{{ appointment.doctor }}</p></div><div><span class="eyebrow">Status</span><p><span class="pill">{{ appointment.status }}</span></p></div>
-<div><span class="eyebrow">Date</span><p>{{ appointment.appointment_date }}</p></div><div><span class="eyebrow">Time</span><p>{{ appointment.appointment_time }}</p></div>
-<div style="grid-column:1/-1;"><span class="eyebrow">Reason for visit</span><p>{{ appointment.reason }}</p></div>
-</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;"><a class="btn btn-outline" href="{% url 'patient:reschedule_appointment' appointment.id %}">Request reschedule</a><a class="btn btn-primary" href="{% url 'patient:my_appointments' %}">Back to appointments</a></div></div>
+
+<section class="container" style="padding-top:10px;padding-bottom:75px;">
+    <div class="grid grid-2" style="align-items:start;">
+        <div class="card card-3d reveal">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+                <div class="eyebrow">APPOINTMENT #{{ appointment.id }}</div>
+                <span class="pill pill-{{ appointment.status|lower }}">{{ appointment.status }}</span>
+            </div>
+
+            <div class="grid grid-2" style="gap:16px;">
+                <div>
+                    <span class="eyebrow">Date</span>
+                    <p><strong>{{ appointment.appointment_date|date:"D, d M Y" }}</strong></p>
+                </div>
+                <div>
+                    <span class="eyebrow">Time</span>
+                    <p><strong>{{ appointment.appointment_time|time:"h:i A" }}</strong></p>
+                </div>
+                <div>
+                    <span class="eyebrow">Consultation Fee</span>
+                    <p><strong>₹{{ appointment.doctor.consultation_fee }}</strong></p>
+                </div>
+                <div>
+                    <span class="eyebrow">Booked On</span>
+                    <p>{{ appointment.created_at|date:"d M Y, h:i A" }}</p>
+                </div>
+            </div>
+
+            <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);">
+                <span class="eyebrow">Reason for visit</span>
+                <p style="margin-top:8px;">{{ appointment.reason|linebreaksbr }}</p>
+            </div>
+
+            <div class="form-actions" style="margin-top:26px;justify-content:flex-start;">
+                {% if can_modify %}
+                    <a href="{% url 'patient:reschedule_appointment' appointment.id %}" class="btn btn-primary">
+                        Reschedule ↗
+                    </a>
+                    <form method="post" action="{% url 'patient:appointment_cancelled' appointment.id %}" style="margin:0;" onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Cancel Appointment</button>
+                    </form>
+                {% endif %}
+                <a href="{% url 'patient:chat' appointment.doctor.id %}" class="btn btn-secondary">
+                    Message Doctor
+                </a>
+                {% if appointment.status == 'Completed' %}
+                    <a href="{% url 'patient:add_review' appointment.doctor.id %}" class="btn btn-secondary">
+                        Leave Review
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card reveal delay-1">
+            <div class="eyebrow">DOCTOR &amp; CLINIC</div>
+            <div style="display:flex;gap:16px;align-items:center;margin:16px 0;">
+                {% if appointment.doctor.profile_picture %}
+                    <img
+                        src="{{ appointment.doctor.profile_picture.url }}"
+                        alt="Dr. {{ appointment.doctor.name }}"
+                        style="width:82px;height:82px;object-fit:cover;border-radius:14px;"
+                    >
+                {% else %}
+                    <div class="muted-panel" style="width:82px;height:82px;display:grid;place-items:center;border-radius:14px;font-size:1.8rem;padding:0;">✚</div>
+                {% endif %}
+                <div>
+                    <div class="eyebrow">{{ appointment.doctor.specialization }}</div>
+                    <h3 style="margin:4px 0;">Dr. {{ appointment.doctor.name }}</h3>
+                    <p class="small-note" style="margin:0;">{{ appointment.doctor.qualification }}</p>
+                </div>
+            </div>
+
+            {% if appointment.doctor.clinic_name %}
+                <p><strong>Clinic:</strong> {{ appointment.doctor.clinic_name }}</p>
+            {% endif %}
+            {% if appointment.doctor.clinic_address %}
+                <p><strong>Address:</strong> {{ appointment.doctor.clinic_address }}</p>
+            {% endif %}
+            {% if appointment.doctor.city %}
+                <p><strong>Location:</strong> {{ appointment.doctor.city }}{% if appointment.doctor.state %}, {{ appointment.doctor.state }}{% endif %}</p>
+            {% endif %}
+            {% if appointment.doctor.phone %}
+                <p><strong>Phone:</strong> {{ appointment.doctor.phone }}</p>
+            {% endif %}
+
+            <div style="margin-top:20px;">
+                <a href="{% url 'patient:doctor_details' appointment.doctor.id %}" class="text-link">
+                    View full doctor profile →
+                </a>
+            </div>
+        </div>
+    </div>
 </section>
 {% endblock %}

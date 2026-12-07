@@ -1,142 +1,124 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Find Doctors | Aurelia Care{% endblock %}
 
 {% block content %}
-
 <section class="container page-hero reveal">
-
     <div class="eyebrow">OUR MEDICAL PROFESSIONALS</div>
-
     <h1>Find the right doctor for your care.</h1>
-
     <p class="lead">
-        Explore doctor profiles, qualifications and areas of
-        specialization to find the care you need.
+        Explore verified doctor profiles, qualifications, specializations, and patient ratings.
     </p>
-
-    <p class="small-note">
-        {{ total_doctors }} doctors currently available
+    <p class="small-note" style="margin-top:8px;">
+        Showing <strong>{{ total_doctors }}</strong> available doctor{{ total_doctors|pluralize }}
     </p>
-
 </section>
 
+<section class="container" style="padding-top:10px;padding-bottom:75px;">
+    <!-- SEARCH & FILTER BAR -->
+    <form method="get" class="card reveal" style="margin-bottom:28px;padding:22px;">
+        <div class="grid grid-4" style="gap:14px;align-items:end;">
+            <div class="field" style="margin:0;">
+                <label for="q">Search doctor or clinic</label>
+                <input type="text" id="q" name="q" value="{{ selected_q }}" placeholder="Name, specialty, city...">
+            </div>
 
-<section class="container" style="padding-bottom:75px;">
+            <div class="field" style="margin:0;">
+                <label for="specialization">Specialization</label>
+                <select id="specialization" name="specialization">
+                    <option value="">All specializations</option>
+                    {% for spec in specializations %}
+                        <option value="{{ spec }}" {% if selected_specialization == spec %}selected{% endif %}>{{ spec }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field" style="margin:0;">
+                <label for="city">City</label>
+                <select id="city" name="city">
+                    <option value="">All cities</option>
+                    {% for c in cities %}
+                        <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field" style="margin:0;">
+                <label for="sort">Sort by</label>
+                <select id="sort" name="sort">
+                    <option value="">Recommended</option>
+                    <option value="experience" {% if selected_sort == 'experience' %}selected{% endif %}>Most experienced</option>
+                    <option value="fee_low" {% if selected_sort == 'fee_low' %}selected{% endif %}>Fee: Low to High</option>
+                    <option value="fee_high" {% if selected_sort == 'fee_high' %}selected{% endif %}>Fee: High to Low</option>
+                    <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>Highest rated</option>
+                </select>
+            </div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
+            <button type="submit" class="btn btn-primary btn-sm">Apply filters</button>
+            {% if selected_q or selected_specialization or selected_city or selected_sort %}
+                <a href="{% url 'patient:doctors' %}" class="btn btn-secondary btn-sm">Clear filters</a>
+            {% endif %}
+        </div>
+    </form>
 
     {% if doctors %}
-
         <div class="grid grid-3">
-
             {% for doctor in doctors %}
-
-                <div class="card card-hover">
-
-                    <!-- DOCTOR PHOTO -->
+                <div class="card card-hover reveal">
                     {% if doctor.profile_picture %}
-
                         <img
                             src="{{ doctor.profile_picture.url }}"
-                            alt="{{ doctor.name }}"
+                            alt="Dr. {{ doctor.name }}"
                             loading="lazy"
-                            style="
-                                width:100%;
-                                height:250px;
-                                object-fit:cover;
-                                border-radius:12px;
-                                margin-bottom:18px;
-                            "
+                            style="width:100%;height:240px;object-fit:cover;border-radius:14px;margin-bottom:18px;"
                         >
-
                     {% else %}
-
-                        <div style="
-                            width:100%;
-                            height:250px;
-                            border-radius:12px;
-                            background:#F7F4EE;
-                            display:flex;
-                            align-items:center;
-                            justify-content:center;
-                            margin-bottom:18px;
-                        ">
-                            <span style="font-size:3rem;">👨‍⚕️</span>
+                        <div class="muted-panel" style="height:240px;display:flex;align-items:center;justify-content:center;border-radius:14px;margin-bottom:18px;">
+                            <span style="font-size:3rem;">✚</span>
                         </div>
-
                     {% endif %}
 
-
-                    <!-- DOCTOR INFORMATION -->
-                    <div class="eyebrow">
-                        {{ doctor.specialization }}
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <div class="eyebrow">{{ doctor.specialization }}</div>
+                        {% if doctor.avg_rating %}
+                            <span class="pill">★ {{ doctor.avg_rating|floatformat:1 }} ({{ doctor.review_count }})</span>
+                        {% endif %}
                     </div>
 
-                    <h3 style="margin-top:10px;">
-                        Dr. {{ doctor.name }}
-                    </h3>
-
-                    <p>
-                        {{ doctor.qualification }}
-                    </p>
-
-                    <p class="small-note">
-                        {{ doctor.experience }} years of experience
-                    </p>
+                    <h3 style="margin-top:10px;">Dr. {{ doctor.name }}</h3>
+                    <p>{{ doctor.qualification }}</p>
+                    <p class="small-note">{{ doctor.experience }} years of experience</p>
 
                     {% if doctor.city %}
-                        <p class="small-note">
-                            {{ doctor.city }}, {{ doctor.state }}
-                        </p>
+                        <p class="small-note">{{ doctor.city }}{% if doctor.state %}, {{ doctor.state }}{% endif %}</p>
                     {% endif %}
 
-                    <p>
-                        Consultation fee:
-                        <strong>₹{{ doctor.consultation_fee }}</strong>
+                    <p style="margin-top:12px;">
+                        Consultation fee: <strong>₹{{ doctor.consultation_fee }}</strong>
                     </p>
 
-
-                    <!-- ACTION BUTTONS -->
-                    <div class="form-actions" style="margin-top:18px;">
-
-                        <a
-                            class="btn btn-secondary"
-                            href="{% url 'patient:doctor_details' doctor.id %}"
-                        >
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+                        <a class="btn btn-secondary btn-sm" href="{% url 'patient:doctor_details' doctor.id %}">
                             View Profile
                         </a>
-
-                        <a
-                            class="btn btn-primary"
-                            href="{% url 'patient:book_appointment' doctor.id %}"
-                        >
-                            Book Appointment ↗
+                        <a class="btn btn-primary btn-sm" href="{% url 'patient:book_appointment' doctor.id %}">
+                            Book ↗
                         </a>
-
+                        <a class="btn btn-secondary btn-sm" href="{% url 'patient:chat' doctor.id %}" title="Message doctor">
+                            Chat
+                        </a>
                     </div>
-
                 </div>
-
             {% endfor %}
-
         </div>
-
     {% else %}
-
         <div class="empty-state">
-
             <div class="empty-icon">⚕</div>
-
-            <h3>No doctors available right now</h3>
-
-            <p>
-                Please check again later.
-            </p>
-
+            <h3>No matching doctors found</h3>
+            <p>Try clearing your search filters or check back later.</p>
+            <a href="{% url 'patient:doctors' %}" class="btn btn-primary">Show all doctors</a>
         </div>
-
     {% endif %}
-
 </section>
-
 {% endblock %}

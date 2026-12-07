@@ -1,16 +1,70 @@
 {% extends 'base.html' %}
+
 {% block title %}Messages | Aurelia Care{% endblock %}
+
 {% block content %}
 <section class="container page-hero reveal">
     <div class="eyebrow">CARE CONVERSATIONS</div>
     <h1>Your conversations</h1>
-    <p class="lead">Access messages related to your care. Only conversations associated with your account should be shown here.</p>
+    <p class="lead">
+        Communicate securely with your doctors about appointments, prescriptions, and follow-ups.
+    </p>
 </section>
-<section class="container" style="padding-bottom:75px;">
-<div class="card">
-{% for conversation in conversations %}
-<a href="{% url 'patient:chat' conversation.doctor.id %}" style="display:flex;justify-content:space-between;align-items:center;padding:17px 4px;border-bottom:1px solid var(--line);gap:20px;"><div><strong>Dr. {{ conversation.doctor.user.get_full_name }}</strong><p style="margin:4px 0 0;">{{ conversation.last_message|default:"Open conversation" }}</p></div><span class="text-link">Open →</span></a>
-{% empty %}<div class="empty-state"><div class="empty-icon">✉</div><h3>No conversations yet</h3><p>Your doctor conversations will appear here when messaging is available.</p></div>{% endfor %}
-</div>
+
+<section class="container" style="padding-top:10px;padding-bottom:75px;">
+    <div class="grid grid-2" style="align-items:start;">
+        <!-- ACTIVE THREADS -->
+        <div class="card reveal">
+            <div class="eyebrow">ACTIVE THREADS</div>
+            <h3 style="margin-top:6px;margin-bottom:16px;">Recent messages</h3>
+
+            {% if conversations %}
+                {% for conversation in conversations %}
+                    <a
+                        href="{% url 'patient:chat' conversation.doctor.id %}"
+                        style="display:flex;justify-content:space-between;align-items:center;padding:16px 8px;border-bottom:1px solid var(--border);gap:16px;border-radius:10px;transition:background .2s;"
+                    >
+                        <div style="min-width:0;">
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <strong style="color:var(--navy);">Dr. {{ conversation.doctor.name }}</strong>
+                                {% if conversation.unread_count %}
+                                    <span class="pill pill-pending">{{ conversation.unread_count }} new</span>
+                                {% endif %}
+                            </div>
+                            <p class="small-note" style="margin:4px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                {{ conversation.last_message|default:"Open conversation to send a message" }}
+                            </p>
+                        </div>
+                        <span class="text-link" style="flex-shrink:0;">Open →</span>
+                    </a>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">✉</div>
+                    <h3>No conversations yet</h3>
+                    <p>Choose any verified doctor on the right to start your first conversation.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- START NEW CONVERSATION -->
+        <div class="card reveal delay-1">
+            <div class="eyebrow">START A NEW CHAT</div>
+            <h3 style="margin-top:6px;margin-bottom:14px;">Message a doctor</h3>
+            <p class="small-note" style="margin-bottom:16px;">Select an available specialist to ask a question or follow up.</p>
+
+            {% for doc in available_doctors %}
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);">
+                    <div>
+                        <strong style="color:var(--navy);">Dr. {{ doc.name }}</strong>
+                        <p class="small-note" style="margin:2px 0 0;">{{ doc.specialization }}</p>
+                    </div>
+                    <a href="{% url 'patient:chat' doc.id %}" class="btn btn-secondary btn-sm">Chat ↗</a>
+                </div>
+            {% empty %}
+                <p class="small-note">No doctors available right now.</p>
+            {% endfor %}
+        </div>
+    </div>
 </section>
 {% endblock %}

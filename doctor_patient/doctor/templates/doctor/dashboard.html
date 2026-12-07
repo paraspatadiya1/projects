@@ -1,0 +1,125 @@
+{% extends 'doctor/layout.html' %}
+
+{% block title %}Doctor Dashboard | Aurelia Care{% endblock %}
+
+{% block doctor_content %}
+<section class="container page-hero reveal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+        <div>
+            <div class="eyebrow">DOCTOR WORKSPACE</div>
+            <h1>Welcome, Dr. {{ doctor.name }}</h1>
+            <p class="lead">
+                {{ doctor.specialization }} ·
+                <span class="pill pill-{{ doctor.approval_status|lower }}">{{ doctor.approval_status }}</span>
+                {% if doctor.is_available %}
+                    <span class="pill pill-confirmed">Accepting Appointments</span>
+                {% else %}
+                    <span class="pill pill-cancelled">Unavailable</span>
+                {% endif %}
+            </p>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="{% url 'doctor:appointments' %}" class="btn btn-primary btn-sm">Appointments</a>
+            <a href="{% url 'doctor:conversations' %}" class="btn btn-secondary btn-sm">Messages ({{ unread_messages }})</a>
+            <a href="{% url 'doctor:profile' %}" class="btn btn-secondary btn-sm">Edit Profile</a>
+        </div>
+    </div>
+</section>
+
+<section class="container" style="padding-top:10px;padding-bottom:75px;">
+    <div class="grid grid-4" style="margin-bottom:28px;">
+        <div class="stat-card">
+            <span class="eyebrow">Pending Requests</span>
+            <span class="stat-value">{{ pending_count }}</span>
+            <p>Awaiting confirmation</p>
+        </div>
+        <div class="stat-card">
+            <span class="eyebrow">Confirmed Visits</span>
+            <span class="stat-value">{{ confirmed_count }}</span>
+            <p>Upcoming schedule</p>
+        </div>
+        <div class="stat-card">
+            <span class="eyebrow">Completed</span>
+            <span class="stat-value">{{ completed_count }}</span>
+            <p>Total visits finished</p>
+        </div>
+        <div class="stat-card">
+            <span class="eyebrow">Patient Rating</span>
+            <span class="stat-value">{% if avg_rating %}{{ avg_rating|floatformat:1 }}★{% else %}—{% endif %}</span>
+            <p>{{ review_count }} patient review{{ review_count|pluralize }}</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+            <div>
+                <div class="eyebrow">SCHEDULE</div>
+                <h2 style="font-size:1.65rem;margin-top:4px;">Active appointment requests</h2>
+            </div>
+            <a href="{% url 'doctor:appointments' %}" class="text-link">Manage all appointments →</a>
+        </div>
+
+        {% if upcoming_appointments %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Date &amp; Time</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in upcoming_appointments %}
+                            <tr>
+                                <td><strong>{{ appt.patient.get_full_name|default:appt.patient.username }}</strong></td>
+                                <td>{{ appt.appointment_date|date:"d M Y" }} · {{ appt.appointment_time|time:"h:i A" }}</td>
+                                <td>{{ appt.reason|truncatewords:12 }}</td>
+                                <td><span class="pill pill-{{ appt.status|lower }}">{{ appt.status }}</span></td>
+                                <td>
+                                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                        {% if appt.status == 'Pending' %}
+                                            <form method="post" action="{% url 'doctor:update_appointment_status' appt.id %}" style="margin:0;">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="status" value="Confirmed">
+                                                <input type="hidden" name="next" value="{% url 'doctor:dashboard' %}">
+                                                <button type="submit" class="btn btn-primary btn-sm">Accept</button>
+                                            </form>
+                                        {% endif %}
+                                        {% if appt.status == 'Confirmed' %}
+                                            <form method="post" action="{% url 'doctor:update_appointment_status' appt.id %}" style="margin:0;">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="status" value="Completed">
+                                                <input type="hidden" name="next" value="{% url 'doctor:dashboard' %}">
+                                                <button type="submit" class="btn btn-primary btn-sm">Complete</button>
+                                            </form>
+                                        {% endif %}
+                                        <form method="post" action="{% url 'doctor:update_appointment_status' appt.id %}" style="margin:0;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="Cancelled">
+                                            <input type="hidden" name="next" value="{% url 'doctor:dashboard' %}">
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Reject / cancel this appointment? The patient will be notified.');">{% if appt.status == 'Pending' %}Reject{% else %}Cancel{% endif %}</button>
+                                        </form>
+                                        <a href="{% url 'doctor:reschedule_appointment' appt.id %}" class="btn btn-secondary btn-sm">Reschedule</a>
+                                        <a href="{% url 'doctor:appointment_details' appt.id %}" class="btn btn-secondary btn-sm">Details</a>
+                                        <a href="{% url 'doctor:chat' appt.patient.id %}" class="btn btn-secondary btn-sm">Chat</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">▦</div>
+                <h3>No pending or upcoming appointments</h3>
+                <p>New patient appointment requests will appear here.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

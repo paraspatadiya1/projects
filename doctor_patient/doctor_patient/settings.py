@@ -65,6 +65,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'patient.context_processors.portal_badges',
             ],
         },
     },
@@ -108,7 +109,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Kolkata'
 
 USE_I18N = True
 
@@ -126,8 +127,26 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Development: emails (verification / password reset) are printed in the
+# terminal running runserver. Switch to the SMTP backend for production.
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'Aurelia Care <noreply@aureliacare.local>'
+
+
+# Authentication & sessions
+# One central Django User model; roles are decided by the related
+# PatientProfile / Doctor profile (or is_staff for administrators).
+
+# Where @login_required style redirects go when no role-specific login is given.
+LOGIN_URL = 'patient:login'
+LOGIN_REDIRECT_URL = 'patient:dashboard'
+LOGOUT_REDIRECT_URL = 'patient:home'
+
+# Password reset links expire after 1 hour.
+PASSWORD_RESET_TIMEOUT = 60 * 60
+
+# Sessions: 2 weeks, cookie not readable from JavaScript.
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'

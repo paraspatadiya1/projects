@@ -1,0 +1,28 @@
+{% extends 'administrator/layout.html' %}
+
+{% block title %}{% if mode == 'add' %}Add doctor{% else %}Edit doctor{% endif %} | Administrator{% endblock %}
+
+{% block admin_content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">DOCTOR MANAGEMENT</div>
+    <h1>{% if mode == 'add' %}Add a new doctor{% else %}Edit Dr. {{ doctor.name }}{% endif %}</h1>
+    <p class="lead">Specialization, qualification, fee, clinic details, timings and approval status.</p>
+</section>
+
+<section class="container" style="padding-top:10px;padding-bottom:30px;">
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+            {% include '_form_fields.html' with form=form %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">{% if mode == 'add' %}Create doctor{% else %}Save changes{% endif %} ↗</button>
+                {% if mode == 'add' %}
+                    <a href="{% url 'administrator:doctors' %}" class="btn btn-secondary">Cancel</a>
+                {% else %}
+                    <a href="{% url 'administrator:doctor_details' doctor.id %}" class="btn btn-secondary">Cancel</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

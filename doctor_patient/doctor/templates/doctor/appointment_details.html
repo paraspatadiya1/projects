@@ -1,0 +1,103 @@
+{% extends 'doctor/layout.html' %}
+
+{% block title %}Appointment #{{ appointment.id }} | Doctor Portal{% endblock %}
+
+{% block doctor_content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">APPOINTMENT DETAILS</div>
+    <h1>Appointment #{{ appointment.id }}</h1>
+    <p class="lead">
+        {{ appointment.patient.get_full_name|default:appointment.patient.username }} ·
+        {{ appointment.appointment_date|date:"D, d M Y" }} at {{ appointment.appointment_time|time:"h:i A" }}
+        <span class="pill pill-{{ appointment.status|lower }}">{{ appointment.status }}</span>
+    </p>
+    <div style="margin-top:12px;"><a href="{% url 'doctor:appointments' %}" class="text-link">← Back to appointments</a></div>
+</section>
+
+<section class="container" style="padding-top:10px;padding-bottom:40px;">
+    <div class="grid grid-2" style="align-items:start;">
+        <div class="card">
+            <div class="eyebrow">VISIT</div>
+            <dl class="kv" style="margin-top:14px;">
+                <dt>Date</dt><dd>{{ appointment.appointment_date|date:"D, d M Y" }}</dd>
+                <dt>Time</dt><dd>{{ appointment.appointment_time|time:"h:i A" }}</dd>
+                <dt>Status</dt><dd>{{ appointment.status }}</dd>
+                <dt>Booked on</dt><dd>{{ appointment.created_at|date:"d M Y, h:i A" }}</dd>
+                <dt>Last updated</dt><dd>{{ appointment.updated_at|date:"d M Y, h:i A" }}</dd>
+            </dl>
+            <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+                <span class="eyebrow">Reason for visit</span>
+                <p style="margin-top:8px;">{{ appointment.reason|linebreaksbr }}</p>
+            </div>
+
+            <div class="form-actions" style="margin-top:22px;justify-content:flex-start;">
+                {% if appointment.status == 'Pending' %}
+                    <form method="post" action="{% url 'doctor:update_appointment_status' appointment.id %}" style="margin:0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="Confirmed">
+                        <input type="hidden" name="next" value="{% url 'doctor:appointment_details' appointment.id %}">
+                        <button type="submit" class="btn btn-primary btn-sm">Accept</button>
+                    </form>
+                {% endif %}
+                {% if appointment.status == 'Pending' or appointment.status == 'Confirmed' %}
+                    <form method="post" action="{% url 'doctor:update_appointment_status' appointment.id %}" style="margin:0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="Completed">
+                        <input type="hidden" name="next" value="{% url 'doctor:appointment_details' appointment.id %}">
+                        <button type="submit" class="btn btn-secondary btn-sm">Mark completed</button>
+                    </form>
+                    <a href="{% url 'doctor:reschedule_appointment' appointment.id %}" class="btn btn-secondary btn-sm">Reschedule</a>
+                    <form method="post" action="{% url 'doctor:update_appointment_status' appointment.id %}" style="margin:0;" onsubmit="return confirm('Reject / cancel this appointment? The patient will be notified.');">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="Cancelled">
+                        <input type="hidden" name="next" value="{% url 'doctor:appointment_details' appointment.id %}">
+                        <button type="submit" class="btn btn-danger btn-sm">{% if appointment.status == 'Pending' %}Reject{% else %}Cancel{% endif %}</button>
+                    </form>
+                {% endif %}
+                <a href="{% url 'doctor:chat' appointment.patient.id %}" class="btn btn-secondary btn-sm">Message patient</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="eyebrow">PATIENT</div>
+            <h3 style="margin:8px 0 14px;">{{ appointment.patient.get_full_name|default:appointment.patient.username }}</h3>
+            <dl class="kv">
+                <dt>Username</dt><dd>{{ appointment.patient.username }}</dd>
+                <dt>Email</dt><dd>{{ appointment.patient.email|default:"—" }}</dd>
+                {% if patient_profile %}
+                    <dt>Phone</dt><dd>{{ patient_profile.phone|default:"—" }}</dd>
+                    <dt>Date of birth</dt><dd>{{ patient_profile.date_of_birth|date:"d M Y"|default:"—" }}</dd>
+                    <dt>Gender</dt><dd>{{ patient_profile.gender|default:"—" }}</dd>
+                    <dt>Blood group</dt><dd>{{ patient_profile.blood_group|default:"—" }}</dd>
+                    <dt>City</dt><dd>{{ patient_profile.city|default:"—" }}{% if patient_profile.state %}, {{ patient_profile.state }}{% endif %}</dd>
+                    <dt>Emergency contact</dt><dd>{{ patient_profile.emergency_contact|default:"—" }}</dd>
+                {% endif %}
+            </dl>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:24px;">
+        <div class="eyebrow">HISTORY WITH THIS PATIENT</div>
+        {% if patient_history %}
+            <div class="table-wrap" style="margin-top:14px;">
+                <table>
+                    <thead><tr><th>ID</th><th>Date &amp; Time</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        {% for past in patient_history %}
+                            <tr>
+                                <td>#{{ past.id }}</td>
+                                <td>{{ past.appointment_date|date:"d M Y" }} · {{ past.appointment_time|time:"h:i A" }}</td>
+                                <td>{{ past.reason|truncatewords:12 }}</td>
+                                <td><span class="pill pill-{{ past.status|lower }}">{{ past.status }}</span></td>
+                                <td><a class="text-link" href="{% url 'doctor:appointment_details' past.id %}">View</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="small-note" style="margin-top:10px;">No other appointments with this patient.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -20,11 +20,12 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
     path('profile/', views.profile, name='profile'),
     path('edit-profile/', views.edit_profile, name='edit_profile'),
+    path('change-password/', views.change_password, name='change_password'),
     path('doctors/', views.doctors, name='doctors'),
     path('doctors/<int:doctor_id>/', views.doctor_details, name='doctor_details'),
     path('book-appointment/<int:doctor_id>/', views.book_appointment, name='book_appointment'),
     path('my-appointments/', views.my_appointments, name='my_appointments'),
-    path('appointment/<int:appointment_id>/', views.appointment_details, name='appointment_details'),
+    path('appointments/<int:appointment_id>/',views.appointment_details,name='appointment_details'),    
     path('appointment/<int:appointment_id>/reschedule/', views.reschedule_appointment, name='reschedule_appointment'),
     path('appointment/<int:appointment_id>/cancelled/', views.appointment_cancelled, name='appointment_cancelled'),
     path('messages/', views.conversations, name='conversations'),
@@ -32,7 +33,6 @@ urlpatterns = [
     path('notifications/', views.notifications, name='notifications'),
     path('add-review/<int:doctor_id>/', views.add_review, name='add_review'),
     path('my-reviews/', views.my_reviews, name='my_reviews'),
-    path('logout/', views.logout_view, name='logout'),
 
 ]
 

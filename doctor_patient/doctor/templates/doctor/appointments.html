@@ -1,0 +1,99 @@
+{% extends 'doctor/layout.html' %}
+
+{% block title %}Doctor Appointments | Aurelia Care{% endblock %}
+
+{% block doctor_content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">DOCTOR SCHEDULE</div>
+    <h1>Manage appointments</h1>
+    <p class="lead">Confirm requests, mark completed consultations, or message patients directly.</p>
+    <div style="margin-top:12px;">
+        <a href="{% url 'doctor:dashboard' %}" class="text-link">← Back to doctor dashboard</a>
+    </div>
+</section>
+
+<section class="container" style="padding-top:10px;padding-bottom:75px;">
+    <form method="get" class="toolbar">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <div class="field">
+            <label for="q">Search patient or reason</label>
+            <input type="text" id="q" name="q" value="{{ q }}" placeholder="Name, username or reason">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        {% if q %}<a href="{% url 'doctor:appointments' %}?status={{ status_filter }}" class="btn btn-secondary btn-sm">Clear</a>{% endif %}
+    </form>
+
+    <div class="filter-tabs">
+        <a href="{% url 'doctor:appointments' %}?q={{ q|urlencode }}" class="filter-tab {% if status_filter == 'all' %}active{% endif %}">All</a>
+        <a href="{% url 'doctor:appointments' %}?status=Pending&q={{ q|urlencode }}" class="filter-tab {% if status_filter == 'Pending' %}active{% endif %}">Pending</a>
+        <a href="{% url 'doctor:appointments' %}?status=Confirmed&q={{ q|urlencode }}" class="filter-tab {% if status_filter == 'Confirmed' %}active{% endif %}">Confirmed</a>
+        <a href="{% url 'doctor:appointments' %}?status=Completed&q={{ q|urlencode }}" class="filter-tab {% if status_filter == 'Completed' %}active{% endif %}">Completed</a>
+        <a href="{% url 'doctor:appointments' %}?status=Cancelled&q={{ q|urlencode }}" class="filter-tab {% if status_filter == 'Cancelled' %}active{% endif %}">Cancelled</a>
+    </div>
+
+    {% if appointments %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Date &amp; Time</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                        <tr>
+                            <td>#{{ appt.id }}</td>
+                            <td>
+                                <strong>{{ appt.patient.get_full_name|default:appt.patient.username }}</strong><br>
+                                <small class="small-note">{{ appt.patient.email }}</small>
+                            </td>
+                            <td>{{ appt.appointment_date|date:"d M Y" }}<br><small class="small-note">{{ appt.appointment_time|time:"h:i A" }}</small></td>
+                            <td>{{ appt.reason|linebreaksbr }}</td>
+                            <td><span class="pill pill-{{ appt.status|lower }}">{{ appt.status }}</span></td>
+                            <td>
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                    {% if appt.status == 'Pending' %}
+                                        <form method="post" action="{% url 'doctor:update_appointment_status' appt.id %}" style="margin:0;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="Confirmed">
+                                            <button type="submit" class="btn btn-primary btn-sm">Accept</button>
+                                        </form>
+                                    {% endif %}
+                                    {% if appt.status == 'Pending' or appt.status == 'Confirmed' %}
+                                        <form method="post" action="{% url 'doctor:update_appointment_status' appt.id %}" style="margin:0;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="Completed">
+                                            <button type="submit" class="btn btn-secondary btn-sm">Complete</button>
+                                        </form>
+                                        <form method="post" action="{% url 'doctor:update_appointment_status' appt.id %}" style="margin:0;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="Cancelled">
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Reject / cancel this appointment? The patient will be notified.');">{% if appt.status == 'Pending' %}Reject{% else %}Cancel{% endif %}</button>
+                                        </form>
+                                    {% endif %}
+                                    {% if appt.status == 'Pending' or appt.status == 'Confirmed' %}
+                                        <a href="{% url 'doctor:reschedule_appointment' appt.id %}" class="btn btn-secondary btn-sm">Reschedule</a>
+                                    {% endif %}
+                                    <a href="{% url 'doctor:appointment_details' appt.id %}" class="btn btn-secondary btn-sm">Details</a>
+                                    <a href="{% url 'doctor:chat' appt.patient.id %}" class="btn btn-secondary btn-sm">Chat</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">▦</div>
+            <h3>No appointments found</h3>
+            <p>Appointments matching this filter will appear here.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

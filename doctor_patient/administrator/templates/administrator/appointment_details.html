@@ -1,0 +1,76 @@
+{% extends 'administrator/layout.html' %}
+
+{% block title %}Appointment #{{ appointment.id }} | Administrator{% endblock %}
+
+{% block admin_content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">APPOINTMENT DETAILS</div>
+    <h1>Appointment #{{ appointment.id }}</h1>
+    <p class="lead">
+        {{ appointment.appointment_date|date:"D, d M Y" }} at {{ appointment.appointment_time|time:"h:i A" }}
+        <span class="pill pill-{{ appointment.status|lower }}">{{ appointment.status }}</span>
+    </p>
+    <div style="margin-top:12px;"><a href="{% url 'administrator:appointments' %}" class="text-link">← Back to appointments</a></div>
+</section>
+
+<section class="container" style="padding-top:10px;padding-bottom:30px;">
+    <div class="grid grid-2" style="align-items:start;">
+        <div class="card">
+            <div class="eyebrow">PATIENT</div>
+            <h3 style="margin:8px 0 14px;">{{ appointment.patient.get_full_name|default:appointment.patient.username }}</h3>
+            <dl class="kv">
+                <dt>Username</dt><dd>{{ appointment.patient.username }}</dd>
+                <dt>Email</dt><dd>{{ appointment.patient.email|default:"—" }}</dd>
+                {% if patient_profile %}
+                    <dt>Phone</dt><dd>{{ patient_profile.phone|default:"—" }}</dd>
+                    <dt>Gender / blood</dt><dd>{{ patient_profile.gender|default:"—" }} / {{ patient_profile.blood_group|default:"—" }}</dd>
+                    <dt>City</dt><dd>{{ patient_profile.city|default:"—" }}</dd>
+                {% endif %}
+            </dl>
+            {% if patient_profile %}<p style="margin-top:14px;"><a class="text-link" href="{% url 'administrator:patient_details' patient_profile.id %}">Open patient record →</a></p>{% endif %}
+        </div>
+
+        <div class="card">
+            <div class="eyebrow">DOCTOR</div>
+            <h3 style="margin:8px 0 14px;">Dr. {{ appointment.doctor.name }}</h3>
+            <dl class="kv">
+                <dt>Specialization</dt><dd>{{ appointment.doctor.specialization }}</dd>
+                <dt>Fee</dt><dd>₹{{ appointment.doctor.consultation_fee }}</dd>
+                <dt>Clinic</dt><dd>{{ appointment.doctor.clinic_name|default:"—" }}</dd>
+                <dt>Approval</dt><dd>{{ appointment.doctor.approval_status }}</dd>
+            </dl>
+            <p style="margin-top:14px;"><a class="text-link" href="{% url 'administrator:doctor_details' appointment.doctor.id %}">Open doctor record →</a></p>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:24px;">
+        <div class="eyebrow">VISIT</div>
+        <dl class="kv" style="margin-top:14px;">
+            <dt>Reason</dt><dd>{{ appointment.reason|linebreaksbr }}</dd>
+            <dt>Booked on</dt><dd>{{ appointment.created_at|date:"d M Y, h:i A" }}</dd>
+            <dt>Last updated</dt><dd>{{ appointment.updated_at|date:"d M Y, h:i A" }}</dd>
+        </dl>
+        <div class="form-actions" style="margin-top:22px;justify-content:flex-start;">
+            <a class="btn btn-primary btn-sm" href="{% url 'administrator:appointment_edit' appointment.id %}">Edit / reassign doctor</a>
+            <form method="post" action="{% url 'administrator:appointment_action' appointment.id %}" class="inline-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'administrator:appointment_details' appointment.id %}">
+                <select name="status" style="min-height:38px;padding:6px 10px;width:auto;">
+                    <option value="Pending" {% if appointment.status == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Confirmed" {% if appointment.status == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+                    <option value="Completed" {% if appointment.status == 'Completed' %}selected{% endif %}>Completed</option>
+                    <option value="Cancelled" {% if appointment.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Change status</button>
+            </form>
+            {% if appointment.status != 'Cancelled' %}
+                <form method="post" action="{% url 'administrator:appointment_cancel' appointment.id %}" class="inline-form" onsubmit="return confirm('Cancel this appointment? Patient and doctor will be notified.');">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'administrator:appointment_details' appointment.id %}">
+                    <button type="submit" class="btn btn-danger btn-sm">Cancel appointment</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

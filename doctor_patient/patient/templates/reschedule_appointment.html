@@ -1,22 +1,93 @@
 {% extends 'base.html' %}
+
 {% block title %}Reschedule appointment | Aurelia Care{% endblock %}
+
 {% block content %}
 <div class="container">
     <div class="form-shell">
         <div class="form-card reveal">
             <div class="eyebrow">CHANGE YOUR VISIT</div>
             <h1 style="font-size:2.55rem;margin-top:12px;">Request a new appointment time</h1>
-            <p>Submit a preferred date and time. Changes are subject to doctor confirmation.</p>
-            <form method="post" enctype="multipart/form-data">
-                {% csrf_token %}
-                {% if form.errors %}<div class="notice">{{ form.errors }}</div>{% endif %}
-                <div class="field"><label for="appointment_date">New preferred date</label><input type="date" name="appointment_date" id="appointment_date" placeholder=""></div>
-<div class="field"><label for="appointment_time">New preferred time</label><select name="appointment_time" id="appointment_time"><option value="">Choose new preferred time</option>{% comment %}Populate options from the view or form choices.{% endcomment %}</select></div>
-<div class="field"><label for="reason">Note for doctor</label><textarea name="reason" id="reason" placeholder="Optional note"></textarea></div>
+            <p>
+                Reschedule your visit with <strong>Dr. {{ appointment.doctor.name }}</strong>
+                (currently {{ appointment.appointment_date|date:"d M Y" }} at {{ appointment.appointment_time|time:"h:i A" }}).
+                Changes are subject to doctor confirmation.
+            </p>
 
-                <div class="form-actions"><button class="btn btn-primary" type="submit">Send reschedule request ↗</button></div>
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.errors %}
+                    <div class="notice">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="field">
+                    <label for="appointment_date">New preferred date</label>
+                    <input
+                        type="date"
+                        name="appointment_date"
+                        id="appointment_date"
+                        value="{{ selected_date }}"
+                        min="{{ today|date:'Y-m-d' }}"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="appointment_time">New preferred time</label>
+                    <select name="appointment_time" id="appointment_time" required>
+                        <option value="">Choose new preferred time</option>
+                        {% for value, label in time_slots %}
+                            <option value="{{ value }}" {% if selected_time == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <p class="small-note">Already booked slots for the selected date will be marked unavailable.</p>
+                </div>
+
+                <div class="field">
+                    <label for="reason">Note for doctor</label>
+                    <textarea name="reason" id="reason" placeholder="Optional note explaining why you are rescheduling">{{ form.reason.value|default:'' }}</textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">Send reschedule request ↗</button>
+                    <a href="{% url 'patient:appointment_details' appointment.id %}" class="btn btn-secondary">Back to details</a>
+                </div>
             </form>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const bookedSlots = {{ booked_slots_json|safe }};
+    const dateInput = document.getElementById("appointment_date");
+    const selectEl = document.getElementById("appointment_time");
+
+    function updateTimeOptions() {
+        if (!dateInput || !selectEl) return;
+        const taken = new Set(bookedSlots[dateInput.value] || []);
+        Array.from(selectEl.options).forEach(opt => {
+            if (!opt.value) return;
+            const isTaken = taken.has(opt.value);
+            opt.disabled = isTaken;
+            if (!opt.dataset.baseLabel) opt.dataset.baseLabel = opt.textContent.trim();
+            opt.textContent = isTaken ? `${opt.dataset.baseLabel} (Booked)` : opt.dataset.baseLabel;
+        });
+    }
+
+    if (dateInput) dateInput.addEventListener("change", updateTimeOptions);
+    updateTimeOptions();
+});
+</script>
 {% endblock %}

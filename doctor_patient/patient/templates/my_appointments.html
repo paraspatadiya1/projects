@@ -1,179 +1,120 @@
-
 {% extends 'base.html' %}
 
 {% block title %}My Appointments | Aurelia Care{% endblock %}
 
 {% block content %}
-
 <section class="container page-hero reveal">
-
     <div class="eyebrow">YOUR APPOINTMENTS</div>
-
     <h1>My appointments</h1>
-
     <p class="lead">
-        View and manage your appointment requests and visits.
+        View, reschedule, cancel, or follow up on your appointment requests and visits.
     </p>
-
 </section>
 
-
-<section class="container" style="padding-bottom:75px;">
-
-    <!-- APPOINTMENT COUNT -->
-    <div class="stat-card" style="margin-bottom:25px;">
-
+<section class="container" style="padding-top:10px;padding-bottom:75px;">
+    <div class="stat-card" style="margin-bottom:24px;">
         <span class="eyebrow">TOTAL APPOINTMENTS</span>
-
-        <span class="stat-value">
-            {{ total_appointments }}
-        </span>
-
-        <p>Your appointment records</p>
-
+        <span class="stat-value">{{ total_appointments }}</span>
+        <p>Your complete visit history and upcoming requests</p>
     </div>
 
+    <!-- STATUS FILTER TABS -->
+    <div class="filter-tabs">
+        <a href="{% url 'patient:my_appointments' %}" class="filter-tab {% if status_filter == 'all' %}active{% endif %}">
+            All ({{ counts.all }})
+        </a>
+        <a href="{% url 'patient:my_appointments' %}?status=upcoming" class="filter-tab {% if status_filter == 'upcoming' %}active{% endif %}">
+            Upcoming ({{ counts.upcoming }})
+        </a>
+        <a href="{% url 'patient:my_appointments' %}?status=Pending" class="filter-tab {% if status_filter == 'Pending' %}active{% endif %}">
+            Pending ({{ counts.Pending }})
+        </a>
+        <a href="{% url 'patient:my_appointments' %}?status=Confirmed" class="filter-tab {% if status_filter == 'Confirmed' %}active{% endif %}">
+            Confirmed ({{ counts.Confirmed }})
+        </a>
+        <a href="{% url 'patient:my_appointments' %}?status=Completed" class="filter-tab {% if status_filter == 'Completed' %}active{% endif %}">
+            Completed ({{ counts.Completed }})
+        </a>
+        <a href="{% url 'patient:my_appointments' %}?status=Cancelled" class="filter-tab {% if status_filter == 'Cancelled' %}active{% endif %}">
+            Cancelled ({{ counts.Cancelled }})
+        </a>
+    </div>
 
     {% if appointments %}
-
         <div class="grid" style="gap:20px;">
-
             {% for appointment in appointments %}
-
-                <div class="card">
-
-                    <div class="grid grid-2">
-
-                        <!-- DOCTOR INFORMATION -->
+                <div class="card card-hover reveal">
+                    <div class="grid grid-2" style="align-items:start;">
                         <div>
-
-                            <div class="eyebrow">
-                                {{ appointment.doctor.specialization }}
-                            </div>
-
-                            <h3 style="margin-top:10px;">
-                                Dr. {{ appointment.doctor.name }}
-                            </h3>
-
-                            <p>
-                                {{ appointment.doctor.qualification }}
-                            </p>
-
-                            <p class="small-note">
-                                {{ appointment.doctor.city }},
-                                {{ appointment.doctor.state }}
-                            </p>
-
+                            <div class="eyebrow">{{ appointment.doctor.specialization }}</div>
+                            <h3 style="margin-top:8px;">Dr. {{ appointment.doctor.name }}</h3>
+                            <p>{{ appointment.doctor.qualification }}</p>
+                            {% if appointment.doctor.city %}
+                                <p class="small-note">{{ appointment.doctor.city }}{% if appointment.doctor.state %}, {{ appointment.doctor.state }}{% endif %}</p>
+                            {% endif %}
                         </div>
 
-
-                        <!-- APPOINTMENT INFORMATION -->
                         <div>
-
                             <p>
                                 <strong>Appointment date:</strong>
                                 {{ appointment.appointment_date|date:"d M Y" }}
                             </p>
-
                             <p>
                                 <strong>Appointment time:</strong>
                                 {{ appointment.appointment_time|time:"h:i A" }}
                             </p>
-
                             <p>
                                 <strong>Consultation fee:</strong>
                                 ₹{{ appointment.doctor.consultation_fee }}
                             </p>
-
                             <p>
                                 <strong>Status:</strong>
-
-                                {% if appointment.status == 'Confirmed' %}
-                                    <span class="pill">Confirmed</span>
-
-                                {% elif appointment.status == 'Pending' %}
-                                    <span class="pill">Pending</span>
-
-                                {% elif appointment.status == 'Cancelled' %}
-                                    <span class="pill">Cancelled</span>
-
-                                {% elif appointment.status == 'Completed' %}
-                                    <span class="pill">Completed</span>
-                                {% endif %}
-
+                                <span class="pill pill-{{ appointment.status|lower }}">{{ appointment.status }}</span>
                             </p>
-
                         </div>
-
                     </div>
 
-
-                    <!-- REASON -->
-                    <div style="margin-top:18px;">
-
-                        <h4>Reason for visit</h4>
-
-                        <p>
-                            {{ appointment.reason }}
-                        </p>
-
+                    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                        <span class="eyebrow">Reason for visit</span>
+                        <p style="margin-top:6px;">{{ appointment.reason|linebreaksbr }}</p>
                     </div>
 
-
-                    <!-- ACTIONS -->
-                    <div class="form-actions" style="margin-top:20px;">
-
-                        <a
-                            class="btn btn-secondary"
-                            href="{% url 'patient:appointment_details' appointment.id %}"
-                        >
+                    <div class="form-actions" style="margin-top:20px;justify-content:flex-start;">
+                        <a class="btn btn-primary btn-sm" href="{% url 'patient:appointment_details' appointment.id %}">
                             View Details
                         </a>
-
+                        <a class="btn btn-secondary btn-sm" href="{% url 'patient:chat' appointment.doctor.id %}">
+                            Message Doctor
+                        </a>
                         {% if appointment.status == 'Pending' or appointment.status == 'Confirmed' %}
-
-                            <a
-                                class="btn btn-secondary"
-                                href="{% url 'patient:reschedule_appointment' appointment.id %}"
-                            >
+                            <a class="btn btn-secondary btn-sm" href="{% url 'patient:reschedule_appointment' appointment.id %}">
                                 Reschedule
                             </a>
-
+                            <a class="btn btn-danger btn-sm" href="{% url 'patient:appointment_cancelled' appointment.id %}">
+                                Cancel
+                            </a>
+                        {% elif appointment.status == 'Completed' %}
+                            <a class="btn btn-secondary btn-sm" href="{% url 'patient:add_review' appointment.doctor.id %}">
+                                Share Feedback
+                            </a>
                         {% endif %}
-
                     </div>
-
                 </div>
-
             {% endfor %}
-
         </div>
-
     {% else %}
-
-        <!-- EMPTY STATE -->
         <div class="empty-state">
-
             <div class="empty-icon">▦</div>
-
-            <h3>No appointments yet</h3>
-
+            <h3>No appointments in this view</h3>
             <p>
-                Your appointment requests will appear here
-                after you book a doctor.
+                {% if status_filter != 'all' %}
+                    You don't have any {{ status_filter|lower }} appointments right now.
+                {% else %}
+                    Your appointment requests will appear here after you book a doctor.
+                {% endif %}
             </p>
-
-            <a
-                href="{% url 'patient:doctors' %}"
-                class="btn btn-primary"
-            >
-                Find a doctor ↗
-            </a>
-
+            <a href="{% url 'patient:doctors' %}" class="btn btn-primary">Find a doctor ↗</a>
         </div>
-
     {% endif %}
-
 </section>
-
 {% endblock %}

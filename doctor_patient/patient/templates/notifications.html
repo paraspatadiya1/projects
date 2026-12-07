@@ -1,15 +1,74 @@
 {% extends 'base.html' %}
+
 {% block title %}Notifications | Aurelia Care{% endblock %}
+
 {% block content %}
 <section class="container page-hero reveal">
     <div class="eyebrow">UPDATES</div>
     <h1>Your notifications</h1>
-    <p class="lead">Important updates related to your account and appointments.</p>
+    <p class="lead">
+        Real-time updates related to your appointments, doctor messages, and account security.
+    </p>
 </section>
-<section class="container" style="padding-bottom:75px;">
-<div class="card">
-{% for notification in notifications %}<div style="padding:17px 4px;border-bottom:1px solid var(--line);"><strong>{{ notification.title }}</strong><p>{{ notification.message }}</p><small>{{ notification.created_at }}</small></div>
-{% empty %}<div class="empty-state"><div class="empty-icon">♧</div><h3>You're all caught up</h3><p>There are no notifications to show right now.</p></div>{% endfor %}
-</div>
+
+<section class="container" style="padding-top:10px;padding-bottom:75px;">
+    {% if notifications %}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+            <p class="small-note">
+                <strong>{{ unread_count }}</strong> unread notification{{ unread_count|pluralize }}
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                {% if unread_count %}
+                    <form method="post" style="margin:0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="mark_all_read">
+                        <button type="submit" class="btn btn-primary btn-sm">Mark all as read</button>
+                    </form>
+                {% endif %}
+                <form method="post" style="margin:0;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="clear_read">
+                    <button type="submit" class="btn btn-secondary btn-sm">Clear read</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="card">
+        {% for notification in notifications %}
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;padding:18px 8px;border-bottom:1px solid var(--border);{% if not notification.is_read %}background:rgba(197,164,109,0.08);border-radius:12px;padding:18px 14px;margin-bottom:8px;{% endif %}">
+                <div style="flex:1;min-width:220px;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <strong style="color:var(--navy);">{{ notification.title }}</strong>
+                        {% if not notification.is_read %}
+                            <span class="pill pill-pending">Unread</span>
+                        {% endif %}
+                    </div>
+                    <p style="margin:6px 0;">{{ notification.message }}</p>
+                    <small class="small-note">{{ notification.created_at|date:"d M Y, h:i A" }}</small>
+                </div>
+
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                    {% if notification.link %}
+                        <a href="{{ notification.link }}" class="btn btn-secondary btn-sm">Open →</a>
+                    {% endif %}
+                    {% if not notification.is_read %}
+                        <form method="post" style="margin:0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="mark_read">
+                            <input type="hidden" name="notification_id" value="{{ notification.id }}">
+                            <button type="submit" class="btn btn-secondary btn-sm">Mark read</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">✓</div>
+                <h3>You're all caught up</h3>
+                <p>There are no notifications to show right now.</p>
+            </div>
+        {% endfor %}
+    </div>
 </section>
 {% endblock %}

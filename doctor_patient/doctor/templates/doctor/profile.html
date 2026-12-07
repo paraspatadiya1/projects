@@ -1,0 +1,93 @@
+{% extends 'doctor/layout.html' %}
+
+{% block title %}Doctor Profile Settings | Aurelia Care{% endblock %}
+
+{% block doctor_content %}
+<div class="container">
+    <div class="form-shell">
+        <div class="form-card reveal">
+            <div class="eyebrow">DOCTOR PROFILE</div>
+            <h1 style="font-size:2.4rem;margin-top:12px;">Update your clinic &amp; practice details</h1>
+            <p>Changes appear immediately in the public doctor directory.</p>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="{{ form.profile_picture.id_for_label }}">Profile photo</label>
+                    {{ form.profile_picture }}
+                </div>
+
+                <div class="grid grid-2" style="gap:16px;">
+                    <div class="field">
+                        <label for="{{ form.full_name.id_for_label }}">Full name</label>
+                        {{ form.full_name }}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.phone.id_for_label }}">Phone</label>
+                        {{ form.phone }}
+                    </div>
+                </div>
+
+                <div class="grid grid-2" style="gap:16px;">
+                    <div class="field">
+                        <label for="{{ form.specialization.id_for_label }}">Specialization</label>
+                        {{ form.specialization }}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.qualification.id_for_label }}">Qualification</label>
+                        {{ form.qualification }}
+                    </div>
+                </div>
+
+                <div class="grid grid-2" style="gap:16px;">
+                    <div class="field">
+                        <label for="{{ form.experience.id_for_label }}">Experience (years)</label>
+                        {{ form.experience }}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.consultation_fee.id_for_label }}">Consultation fee (₹)</label>
+                        {{ form.consultation_fee }}
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.about.id_for_label }}">About</label>
+                    {{ form.about }}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.clinic_name.id_for_label }}">Clinic name</label>
+                    {{ form.clinic_name }}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.clinic_address.id_for_label }}">Clinic address</label>
+                    {{ form.clinic_address }}
+                </div>
+
+                <div class="grid grid-2" style="gap:16px;">
+                    <div class="field">
+                        <label for="{{ form.city.id_for_label }}">City</label>
+                        {{ form.city }}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.state.id_for_label }}">State</label>
+                        {{ form.state }}
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:10px;margin:14px 0 22px;">
+                    {{ form.is_available }}
+                    <label for="{{ form.is_available.id_for_label }}" style="margin:0;">Available for new appointments</label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save profile ↗</button>
+                    <a href="{% url 'doctor:dashboard' %}" class="btn btn-secondary">Back to dashboard</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

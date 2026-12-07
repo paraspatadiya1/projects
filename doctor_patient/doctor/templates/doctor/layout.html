@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    .portal-layout { width: min(1320px, calc(100% - 48px)); margin: 0 auto; padding: 28px 0 60px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }
+    .portal-side { position: sticky; top: 92px; background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .portal-side-title { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep); font-weight: 700; padding: 4px 12px 10px; }
+    .portal-side a, .portal-side .side-link { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 2px; border-radius: 12px; color: var(--text); font-weight: 600; font-size: .94rem; text-decoration: none; background: none; border: 0; width: 100%; cursor: pointer; font-family: inherit; text-align: left; }
+    .portal-side a:hover, .portal-side .side-link:hover { background: rgba(197, 164, 109, .14); }
+    .portal-side a.active { background: var(--navy); color: #fff; }
+    .portal-side hr { border: 0; border-top: 1px solid var(--border); margin: 10px 0; }
+    .portal-side .side-badge { background: var(--gold); color: var(--navy-deep); border-radius: 999px; font-size: .72rem; padding: 2px 8px; font-weight: 800; }
+    .portal-main { min-width: 0; }
+    .portal-main .container { width: 100%; padding-left: 0; padding-right: 0; }
+    .portal-main .page-hero { padding-top: 6px; }
+    .portal-main .field input[type="checkbox"] { width: auto; min-height: 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 18px; }
+    .toolbar .field { margin: 0; min-width: 150px; }
+    .toolbar input, .toolbar select { min-height: 42px; padding: 8px 12px; }
+    .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 14px; margin: 0; }
+    .kv dt { color: var(--muted); font-size: .85rem; }
+    .kv dd { margin: 0; font-weight: 600; word-break: break-word; }
+    @media (max-width: 960px) {
+        .portal-layout { grid-template-columns: 1fr; width: calc(100% - 32px); }
+        .portal-side { position: static; display: flex; flex-wrap: wrap; gap: 4px; }
+        .portal-side-title, .portal-side hr { display: none; }
+        .portal-side a, .portal-side .side-link { width: auto; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% url 'doctor:dashboard' as u_dash %}
+{% url 'doctor:appointments' as u_appts %}
+{% url 'doctor:conversations' as u_msgs %}
+{% url 'doctor:notifications' as u_notes %}
+{% url 'doctor:profile' as u_profile %}
+{% url 'doctor:change_password' as u_pw %}
+<div class="portal-layout">
+    <aside class="portal-side" aria-label="Doctor menu">
+        <div class="portal-side-title">Doctor portal</div>
+        <a href="{{ u_dash }}" class="{% if request.path == u_dash %}active{% endif %}">Dashboard</a>
+        <a href="{{ u_appts }}" class="{% if u_appts in request.path %}active{% endif %}">Appointments</a>
+        <a href="{{ u_msgs }}" class="{% if u_msgs in request.path %}active{% endif %}">
+            Messages {% if doctor_unread_messages_count %}<span class="side-badge">{{ doctor_unread_messages_count }}</span>{% endif %}
+        </a>
+        <a href="{{ u_notes }}" class="{% if u_notes in request.path %}active{% endif %}">
+            Notifications {% if unread_notifications_count %}<span class="side-badge">{{ unread_notifications_count }}</span>{% endif %}
+        </a>
+        <a href="{{ u_profile }}" class="{% if request.path == u_profile %}active{% endif %}">Profile &amp; timings</a>
+        <a href="{{ u_pw }}" class="{% if request.path == u_pw %}active{% endif %}">Change password</a>
+        <hr>
+        <a href="{% url 'patient:home' %}">Public website</a>
+        <form method="post" action="{% url 'doctor:logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="side-link">Sign out</button>
+        </form>
+    </aside>
+    <div class="portal-main">
+        {% block doctor_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

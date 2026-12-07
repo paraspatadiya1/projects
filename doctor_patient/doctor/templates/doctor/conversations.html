@@ -1,0 +1,35 @@
+{% extends 'doctor/layout.html' %}
+
+{% block title %}Patient Messages | Doctor Portal{% endblock %}
+
+{% block doctor_content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">DOCTOR MESSAGES</div>
+    <h1>Patient conversations</h1>
+    <p class="lead">Respond directly to patient questions and follow-ups.</p>
+    <div style="margin-top:12px;">
+        <a href="{% url 'doctor:dashboard' %}" class="text-link">← Back to doctor dashboard</a>
+    </div>
+</section>
+
+<section class="container" style="padding-top:10px;padding-bottom:75px;">
+    <div class="card">
+        {% for thread in threads %}
+            <a href="{% url 'doctor:chat' thread.patient.id %}" style="display:flex;justify-content:space-between;align-items:center;padding:16px 8px;border-bottom:1px solid var(--border);gap:16px;">
+                <div>
+                    <strong>{{ thread.patient.get_full_name|default:thread.patient.username }}</strong>
+                    {% if thread.unread_count %}<span class="pill pill-pending">{{ thread.unread_count }} new</span>{% endif %}
+                    <p class="small-note" style="margin:4px 0 0;">{{ thread.last_message|default:"Open conversation" }}</p>
+                </div>
+                <span class="text-link">Open →</span>
+            </a>
+        {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">✉</div>
+                <h3>No patient conversations yet</h3>
+                <p>Patient threads appear here once a patient books or messages you.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

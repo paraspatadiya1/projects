@@ -1,0 +1,92 @@
+{% extends 'administrator/layout.html' %}
+
+{% block title %}{{ patient_profile.user.get_full_name|default:patient_profile.user.username }} | Administrator{% endblock %}
+
+{% block admin_content %}
+<section class="container page-hero reveal">
+    <div class="eyebrow">PATIENT RECORD</div>
+    <h1>{{ patient_profile.user.get_full_name|default:patient_profile.user.username }}</h1>
+    <p class="lead">
+        @{{ patient_profile.user.username }} ·
+        {% if is_blocked %}<span class="pill pill-cancelled">Blocked</span>
+        {% elif not patient_profile.user.is_active %}<span class="pill pill-pending">Deactivated</span>
+        {% else %}<span class="pill pill-confirmed">Active</span>{% endif %}
+        {% if patient_profile.email_verified %}<span class="pill pill-confirmed">Email verified</span>{% else %}<span class="pill pill-pending">Email not verified</span>{% endif %}
+    </p>
+    <div style="margin-top:12px;"><a href="{% url 'administrator:patients' %}" class="text-link">← Back to patients</a></div>
+</section>
+
+<section class="container" style="padding-top:10px;padding-bottom:30px;">
+    <div class="grid grid-2" style="align-items:start;">
+        <div class="card">
+            <div class="eyebrow">PROFILE</div>
+            <dl class="kv" style="margin-top:14px;">
+                <dt>Email</dt><dd>{{ patient_profile.user.email|default:"—" }}</dd>
+                <dt>Phone</dt><dd>{{ patient_profile.phone|default:"—" }}</dd>
+                <dt>Date of birth</dt><dd>{{ patient_profile.date_of_birth|date:"d M Y"|default:"—" }}</dd>
+                <dt>Gender</dt><dd>{{ patient_profile.gender|default:"—" }}</dd>
+                <dt>Blood group</dt><dd>{{ patient_profile.blood_group|default:"—" }}</dd>
+                <dt>Address</dt><dd>{{ patient_profile.address|default:"—" }}</dd>
+                <dt>City / State</dt><dd>{{ patient_profile.city|default:"—" }}{% if patient_profile.state %}, {{ patient_profile.state }}{% endif %} {{ patient_profile.pincode }}</dd>
+                <dt>Emergency contact</dt><dd>{{ patient_profile.emergency_contact|default:"—" }}</dd>
+                <dt>Joined</dt><dd>{{ patient_profile.created_at|date:"d M Y, h:i A" }}</dd>
+                <dt>Last login</dt><dd>{{ patient_profile.user.last_login|date:"d M Y, h:i A"|default:"Never" }}</dd>
+            </dl>
+        </div>
+
+        <div class="card">
+            <div class="eyebrow">ACCOUNT ACTIONS</div>
+            <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px;">
+                <div><a class="btn btn-primary btn-sm" href="{% url 'administrator:patient_edit' patient_profile.id %}">Edit patient</a>
+                     <a class="btn btn-secondary btn-sm" href="{% url 'administrator:patient_reset_password' patient_profile.id %}">Reset password</a></div>
+
+                <form method="post" action="{% url 'administrator:patient_toggle_block' patient_profile.id %}" style="display:flex;gap:8px;flex-wrap:wrap;margin:0;">
+                    {% csrf_token %}
+                    {% if not is_blocked %}<input type="text" name="reason" placeholder="Reason for blocking (optional)" style="flex:1;min-width:180px;min-height:38px;padding:6px 10px;">{% endif %}
+                    <button type="submit" class="btn btn-secondary btn-sm">{% if is_blocked %}Unblock patient{% else %}Block patient{% endif %}</button>
+                </form>
+
+                <form method="post" action="{% url 'administrator:patient_toggle_active' patient_profile.id %}" style="margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-sm">{% if patient_profile.user.is_active %}Deactivate account{% else %}Activate account{% endif %}</button>
+                </form>
+
+                <form method="post" action="{% url 'administrator:patient_delete' patient_profile.id %}" style="margin:0;padding-top:12px;border-top:1px solid var(--border);" onsubmit="return confirm('Permanently delete this patient? This cannot be undone.');">
+                    {% csrf_token %}
+                    {% if appointments %}
+                        <label style="display:flex;gap:8px;align-items:center;font-size:.9rem;margin-bottom:10px;">
+                            <input type="checkbox" name="delete_history" value="1" style="width:auto;min-height:0;">
+                            Also delete {{ appointments|length }} appointment record{{ appointments|length|pluralize }}
+                        </label>
+                    {% endif %}
+                    <button type="submit" class="btn btn-danger btn-sm">Delete patient</button>
+                    <p class="small-note" style="margin-top:8px;">Tip: blocking or deactivating keeps the medical history.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:24px;">
+        <div class="eyebrow">APPOINTMENT HISTORY</div>
+        <div class="table-wrap" style="margin-top:12px;">
+            <table>
+                <thead><tr><th>ID</th><th>Doctor</th><th>Date &amp; Time</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    {% for a in appointments %}
+                        <tr>
+                            <td>#{{ a.id }}</td>
+                            <td>Dr. {{ a.doctor.name }}</td>
+                            <td>{{ a.appointment_date|date:"d M Y" }} · {{ a.appointment_time|time:"h:i A" }}</td>
+                            <td>{{ a.reason|truncatewords:10 }}</td>
+                            <td><span class="pill pill-{{ a.status|lower }}">{{ a.status }}</span></td>
+                            <td><a class="text-link" href="{% url 'administrator:appointment_details' a.id %}">View</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6">No appointments for this patient.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

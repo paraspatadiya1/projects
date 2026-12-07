@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Login | Aurelia Care{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-shell">
+        <div class="form-card reveal">
+            <div class="eyebrow">DOCTOR PORTAL</div>
+            <h1 style="font-size:2.45rem;margin-top:12px;">Sign in as a doctor</h1>
+            <p>Manage patient appointments, clinic availability, and direct patient conversations.</p>
+
+            {% if error %}
+                <div class="notice"><p>{{ error }}</p></div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="field">
+                    <label for="username">Username or Email</label>
+                    <input type="text" id="username" name="username" value="{{ identifier }}" placeholder="e.g. demo_doctor_01 or email" required>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Sign in to Doctor Portal ↗</button>
+                    <a href="{% url 'doctor:forgot_password' %}" class="text-link">Forgot password?</a>
+                    <a href="{% url 'doctor:register' %}" class="text-link">Doctor signup</a>
+                </div>
+            </form>
+
+            {% include '_portal_links.html' with current='doctor' %}
+        </div>
+    </div>
+</div>
+{% endblock %}

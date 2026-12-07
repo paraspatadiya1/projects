@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    .portal-layout { width: min(1320px, calc(100% - 48px)); margin: 0 auto; padding: 28px 0 60px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }
+    .portal-side { position: sticky; top: 92px; background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .portal-side-title { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep); font-weight: 700; padding: 4px 12px 10px; }
+    .portal-side a, .portal-side .side-link { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 2px; border-radius: 12px; color: var(--text); font-weight: 600; font-size: .94rem; text-decoration: none; background: none; border: 0; width: 100%; cursor: pointer; font-family: inherit; text-align: left; }
+    .portal-side a:hover, .portal-side .side-link:hover { background: rgba(197, 164, 109, .14); }
+    .portal-side a.active { background: var(--navy); color: #fff; }
+    .portal-side hr { border: 0; border-top: 1px solid var(--border); margin: 10px 0; }
+    .portal-side .side-badge { background: var(--gold); color: var(--navy-deep); border-radius: 999px; font-size: .72rem; padding: 2px 8px; font-weight: 800; }
+    .portal-main { min-width: 0; }
+    .portal-main .container { width: 100%; padding-left: 0; padding-right: 0; }
+    .portal-main .page-hero { padding-top: 6px; }
+    .portal-main .field input[type="checkbox"] { width: auto; min-height: 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 18px; }
+    .toolbar .field { margin: 0; min-width: 150px; }
+    .toolbar input, .toolbar select { min-height: 42px; padding: 8px 12px; }
+    .inline-form { display: inline-flex; gap: 6px; align-items: center; margin: 0; }
+    .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 14px; margin: 0; }
+    .kv dt { color: var(--muted); font-size: .85rem; }
+    .kv dd { margin: 0; font-weight: 600; word-break: break-word; }
+    @media (max-width: 960px) {
+        .portal-layout { grid-template-columns: 1fr; width: calc(100% - 32px); }
+        .portal-side { position: static; display: flex; flex-wrap: wrap; gap: 4px; }
+        .portal-side-title, .portal-side hr { display: none; }
+        .portal-side a, .portal-side .side-link { width: auto; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% url 'administrator:home' as u_home %}
+{% url 'administrator:patients' as u_patients %}
+{% url 'administrator:doctors' as u_doctors %}
+{% url 'administrator:appointments' as u_appts %}
+{% url 'administrator:users' as u_users %}
+{% url 'administrator:activity_logs' as u_logs %}
+{% url 'administrator:settings' as u_settings %}
+<div class="portal-layout">
+    <aside class="portal-side" aria-label="Administrator menu">
+        <div class="portal-side-title">Administrator</div>
+        <a href="{{ u_home }}" class="{% if request.path == u_home %}active{% endif %}">Dashboard</a>
+        <a href="{{ u_patients }}" class="{% if u_patients in request.path %}active{% endif %}">Patients</a>
+        <a href="{{ u_doctors }}" class="{% if u_doctors in request.path %}active{% endif %}">Doctors</a>
+        <a href="{{ u_appts }}" class="{% if u_appts in request.path %}active{% endif %}">Appointments</a>
+        <a href="{{ u_users }}" class="{% if u_users in request.path %}active{% endif %}">Users</a>
+        <a href="{{ u_logs }}" class="{% if u_logs in request.path %}active{% endif %}">Activity logs</a>
+        <a href="{{ u_settings }}" class="{% if u_settings in request.path %}active{% endif %}">Settings</a>
+        <hr>
+        <a href="{% url 'patient:home' %}">Public website</a>
+        {% if user.is_superuser %}<a href="/admin/">Django admin</a>{% endif %}
+        <form method="post" action="{% url 'administrator:logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="side-link">Sign out</button>
+        </form>
+    </aside>
+    <div class="portal-main">
+        {% block admin_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}
