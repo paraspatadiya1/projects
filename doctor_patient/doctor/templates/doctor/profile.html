@@ -1,93 +1,537 @@
+
 {% extends 'doctor/layout.html' %}
 
 {% block title %}Doctor Profile Settings | Aurelia Care{% endblock %}
 
 {% block doctor_content %}
+
+<style>
+    .photo-upload-area {
+        border: 2px dashed var(--border-color, #cbd5e1);
+        border-radius: 18px;
+        padding: 25px;
+        text-align: center;
+        cursor: pointer;
+        transition: .25s ease;
+        background: var(--surface-secondary, #f8fafc);
+    }
+
+    .photo-upload-area:hover,
+    .photo-upload-area.drag-active {
+        border-color: #64748b;
+        background: var(--surface, #f1f5f9);
+    }
+
+    .photo-preview {
+        width: 125px;
+        height: 125px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid white;
+        box-shadow: 0 4px 18px rgba(0,0,0,.12);
+        margin: 0 auto 15px;
+        display: block;
+    }
+
+    .photo-placeholder {
+        width: 125px;
+        height: 125px;
+        border-radius: 50%;
+        margin: 0 auto 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e2e8f0;
+        color: #475569;
+        font-size: 42px;
+    }
+
+    .photo-file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .upload-button {
+        display: inline-block;
+        padding: 10px 20px;
+        margin-top: 12px;
+        border-radius: 10px;
+        background: #334155;
+        color: white;
+        cursor: pointer;
+    }
+
+    .field-error {
+        color: #dc2626;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    .section-heading {
+        margin: 28px 0 16px;
+        font-size: 1.15rem;
+    }
+
+    .form-notice {
+        padding: 14px;
+        border-radius: 10px;
+        background: #fff1f2;
+        color: #be123c;
+        margin: 15px 0;
+    }
+</style>
+
 <div class="container">
     <div class="form-shell">
         <div class="form-card reveal">
-            <div class="eyebrow">DOCTOR PROFILE</div>
-            <h1 style="font-size:2.4rem;margin-top:12px;">Update your clinic &amp; practice details</h1>
-            <p>Changes appear immediately in the public doctor directory.</p>
 
-            <form method="post" enctype="multipart/form-data">
+            <div class="eyebrow">DOCTOR PROFILE</div>
+
+            <h1 style="font-size:2.4rem;margin-top:12px;">
+                Update your clinic &amp; practice details
+            </h1>
+
+            <p>
+                Manage your professional information and profile photo.
+                Changes appear in your public doctor directory.
+            </p>
+
+            <!-- Django messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="notice" style="margin:15px 0;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- General form errors -->
+            {% if form.errors %}
+                <div class="form-notice">
+                    <strong>Please correct the following errors:</strong>
+
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <p>
+                                {% if field != '__all__' %}
+                                    {{ field|title }}:
+                                {% endif %}
+                                {{ error }}
+                            </p>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  id="doctorProfileForm">
+
                 {% csrf_token %}
 
+                <!-- PROFILE PHOTO -->
+                <h3 class="section-heading">Profile Photo</h3>
+
                 <div class="field">
-                    <label for="{{ form.profile_picture.id_for_label }}">Profile photo</label>
-                    {{ form.profile_picture }}
+
+                    <div class="photo-upload-area" id="photoDropArea">
+
+                        {% if doctor.profile_picture %}
+                            <img
+                                src="{{ doctor.profile_picture.url }}"
+                                id="photoPreview"
+                                class="photo-preview"
+                                alt="Doctor profile photo"
+                                onerror="this.style.display='none';document.getElementById('photoPlaceholder').style.display='flex';"
+                            >
+                            <div class="photo-placeholder"
+                                 id="photoPlaceholder"
+                                 style="display:none;">
+                                +
+                            </div>
+                        {% else %}
+                            <div class="photo-placeholder"
+                                 id="photoPlaceholder">
+                                +
+                            </div>
+                            <img
+                                id="photoPreview"
+                                class="photo-preview"
+                                alt="Photo preview"
+                                style="display:none;"
+                            >
+                        {% endif %}
+
+                        <h3>Upload your professional photo</h3>
+
+                        <p style="margin:8px 0;">
+                            Drag and drop your image here
+                        </p>
+
+                        <p style="font-size:13px;color:var(--text-secondary,#64748b);">
+                            Or select a photo from your device
+                        </p>
+
+                        <label for="{{ form.profile_picture.id_for_label }}"
+                               class="upload-button">
+                            Choose Photo
+                        </label>
+
+                        <p style="font-size:12px;margin-top:12px;color:var(--text-secondary,#64748b);">
+                            JPG, JPEG, PNG or WEBP · Maximum 2 MB
+                        </p>
+
+                    </div>
+
+                    <div class="photo-file-input">
+                        {{ form.profile_picture }}
+                    </div>
+
+                    <p id="photoFileName"
+                       style="font-size:13px;margin-top:10px;">
+                    </p>
+
+                    {% for error in form.profile_picture.errors %}
+                        <p class="field-error">{{ error }}</p>
+                    {% endfor %}
+
+                    <p id="photoClientError"
+                       class="field-error">
+                    </p>
+
                 </div>
 
+                <!-- PERSONAL DETAILS -->
+                <h3 class="section-heading">Personal Information</h3>
+
                 <div class="grid grid-2" style="gap:16px;">
+
                     <div class="field">
-                        <label for="{{ form.full_name.id_for_label }}">Full name</label>
+                        <label for="{{ form.full_name.id_for_label }}">
+                            Full Name *
+                        </label>
                         {{ form.full_name }}
+                        {% for e in form.full_name.errors %}
+                            <p class="field-error">{{ e }}</p>
+                        {% endfor %}
                     </div>
+
                     <div class="field">
-                        <label for="{{ form.phone.id_for_label }}">Phone</label>
+                        <label for="{{ form.phone.id_for_label }}">
+                            Phone
+                        </label>
                         {{ form.phone }}
+                        {% for e in form.phone.errors %}
+                            <p class="field-error">{{ e }}</p>
+                        {% endfor %}
                     </div>
+
                 </div>
 
+                <!-- PROFESSIONAL DETAILS -->
+                <h3 class="section-heading">Professional Details</h3>
+
                 <div class="grid grid-2" style="gap:16px;">
+
                     <div class="field">
-                        <label for="{{ form.specialization.id_for_label }}">Specialization</label>
+                        <label for="{{ form.specialization.id_for_label }}">
+                            Specialization *
+                        </label>
                         {{ form.specialization }}
+                        {% for e in form.specialization.errors %}
+                            <p class="field-error">{{ e }}</p>
+                        {% endfor %}
                     </div>
+
                     <div class="field">
-                        <label for="{{ form.qualification.id_for_label }}">Qualification</label>
+                        <label for="{{ form.qualification.id_for_label }}">
+                            Qualification *
+                        </label>
                         {{ form.qualification }}
+                        {% for e in form.qualification.errors %}
+                            <p class="field-error">{{ e }}</p>
+                        {% endfor %}
                     </div>
+
                 </div>
 
                 <div class="grid grid-2" style="gap:16px;">
+
                     <div class="field">
-                        <label for="{{ form.experience.id_for_label }}">Experience (years)</label>
+                        <label for="{{ form.experience.id_for_label }}">
+                            Experience (Years)
+                        </label>
                         {{ form.experience }}
+                        {% for e in form.experience.errors %}
+                            <p class="field-error">{{ e }}</p>
+                        {% endfor %}
                     </div>
+
                     <div class="field">
-                        <label for="{{ form.consultation_fee.id_for_label }}">Consultation fee (₹)</label>
+                        <label for="{{ form.consultation_fee.id_for_label }}">
+                            Consultation Fee (₹)
+                        </label>
                         {{ form.consultation_fee }}
+                        {% for e in form.consultation_fee.errors %}
+                            <p class="field-error">{{ e }}</p>
+                        {% endfor %}
                     </div>
+
                 </div>
 
                 <div class="field">
-                    <label for="{{ form.about.id_for_label }}">About</label>
+                    <label for="{{ form.about.id_for_label }}">
+                        About Doctor
+                    </label>
                     {{ form.about }}
+                    {% for e in form.about.errors %}
+                        <p class="field-error">{{ e }}</p>
+                    {% endfor %}
                 </div>
 
+                <!-- CLINIC DETAILS -->
+                <h3 class="section-heading">Clinic Information</h3>
+
                 <div class="field">
-                    <label for="{{ form.clinic_name.id_for_label }}">Clinic name</label>
+                    <label for="{{ form.clinic_name.id_for_label }}">
+                        Clinic Name
+                    </label>
                     {{ form.clinic_name }}
+                    {% for e in form.clinic_name.errors %}
+                        <p class="field-error">{{ e }}</p>
+                    {% endfor %}
                 </div>
 
                 <div class="field">
-                    <label for="{{ form.clinic_address.id_for_label }}">Clinic address</label>
+                    <label for="{{ form.clinic_address.id_for_label }}">
+                        Clinic Address
+                    </label>
                     {{ form.clinic_address }}
+                    {% for e in form.clinic_address.errors %}
+                        <p class="field-error">{{ e }}</p>
+                    {% endfor %}
                 </div>
 
                 <div class="grid grid-2" style="gap:16px;">
+
                     <div class="field">
-                        <label for="{{ form.city.id_for_label }}">City</label>
+                        <label for="{{ form.city.id_for_label }}">
+                            City
+                        </label>
                         {{ form.city }}
+                        {% for e in form.city.errors %}
+                            <p class="field-error">{{ e }}</p>
+                        {% endfor %}
                     </div>
+
                     <div class="field">
-                        <label for="{{ form.state.id_for_label }}">State</label>
+                        <label for="{{ form.state.id_for_label }}">
+                            State
+                        </label>
                         {{ form.state }}
+                        {% for e in form.state.errors %}
+                            <p class="field-error">{{ e }}</p>
+                        {% endfor %}
                     </div>
+
                 </div>
 
-                <div style="display:flex;align-items:center;gap:10px;margin:14px 0 22px;">
+                <!-- AVAILABILITY -->
+                <h3 class="section-heading">Consultation Availability</h3>
+
+                <div class="field">
+                    <label for="{{ form.available_days.id_for_label }}">
+                        Available Days
+                    </label>
+                    {{ form.available_days }}
+                    {% for e in form.available_days.errors %}
+                        <p class="field-error">{{ e }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="grid grid-2" style="gap:16px;">
+
+                    <div class="field">
+                        <label for="{{ form.available_from.id_for_label }}">
+                            Available From
+                        </label>
+                        {{ form.available_from }}
+                        {% for e in form.available_from.errors %}
+                            <p class="field-error">{{ e }}</p>
+                        {% endfor %}
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.available_to.id_for_label }}">
+                            Available To
+                        </label>
+                        {{ form.available_to }}
+                        {% for e in form.available_to.errors %}
+                            <p class="field-error">{{ e }}</p>
+                        {% endfor %}
+                    </div>
+
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.slot_duration.id_for_label }}">
+                        Appointment Duration (Minutes)
+                    </label>
+                    {{ form.slot_duration }}
+                    {% for e in form.slot_duration.errors %}
+                        <p class="field-error">{{ e }}</p>
+                    {% endfor %}
+                </div>
+
+                <!-- APPOINTMENT STATUS -->
+                <div style="display:flex;align-items:center;gap:10px;margin:20px 0;">
                     {{ form.is_available }}
-                    <label for="{{ form.is_available.id_for_label }}" style="margin:0;">Available for new appointments</label>
+                    <label for="{{ form.is_available.id_for_label }}"
+                           style="margin:0;">
+                        Available for new appointments
+                    </label>
+                    {% for e in form.is_available.errors %}
+                        <p class="field-error">{{ e }}</p>
+                    {% endfor %}
                 </div>
 
+                <!-- BUTTONS -->
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Save profile ↗</button>
-                    <a href="{% url 'doctor:dashboard' %}" class="btn btn-secondary">Back to dashboard</a>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            id="saveProfileButton">
+                        Save Profile ↗
+                    </button>
+
+                    <a href="{% url 'doctor:dashboard' %}"
+                       class="btn btn-secondary">
+                        Back to Dashboard
+                    </a>
+
                 </div>
+
             </form>
+
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const input = document.getElementById(
+        '{{ form.profile_picture.id_for_label }}'
+    );
+
+    const dropArea = document.getElementById('photoDropArea');
+    const preview = document.getElementById('photoPreview');
+    const placeholder = document.getElementById('photoPlaceholder');
+    const fileName = document.getElementById('photoFileName');
+    const error = document.getElementById('photoClientError');
+    const form = document.getElementById('doctorProfileForm');
+
+    if (!input || !dropArea) return;
+
+    input.setAttribute('accept', 'image/jpeg,image/png,image/webp');
+
+    let previewUrl = null;
+
+    function showFile(file) {
+
+        error.textContent = '';
+
+        if (!file) return;
+
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp'
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            error.textContent = 'Please select a JPG, PNG or WEBP image.';
+            input.value = '';
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            error.textContent = 'Image must be smaller than 2 MB.';
+            input.value = '';
+            return;
+        }
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+        }
+
+        previewUrl = URL.createObjectURL(file);
+
+        preview.src = previewUrl;
+        preview.style.display = 'block';
+        placeholder.style.display = 'none';
+
+        fileName.textContent = 'Selected: ' + file.name;
+    }
+
+    input.addEventListener('change', function () {
+        showFile(this.files[0]);
+    });
+
+    dropArea.addEventListener('click', function (event) {
+        if (event.target.closest('label')) return;
+        input.click();
+    });
+
+    dropArea.addEventListener('dragover', function (event) {
+        event.preventDefault();
+        dropArea.classList.add('drag-active');
+    });
+
+    dropArea.addEventListener('dragleave', function (event) {
+        event.preventDefault();
+        dropArea.classList.remove('drag-active');
+    });
+
+    dropArea.addEventListener('drop', function (event) {
+        event.preventDefault();
+        dropArea.classList.remove('drag-active');
+
+        const file = event.dataTransfer.files[0];
+
+        if (!file) return;
+
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        input.files = transfer.files;
+
+        showFile(file);
+    });
+
+    form.addEventListener('submit', function (event) {
+        const file = input.files[0];
+
+        if (file) {
+            const allowedTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/webp'
+            ];
+
+            if (!allowedTypes.includes(file.type) ||
+                file.size > 2 * 1024 * 1024) {
+                event.preventDefault();
+                error.textContent =
+                    'Please choose a valid image smaller than 2 MB.';
+            }
+        }
+    });
+
+});
+</script>
+
 {% endblock %}

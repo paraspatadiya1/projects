@@ -1,7 +1,6 @@
 import json
 from datetime import datetime, time
 from functools import wraps
-
 from django import forms
 from django.conf import settings
 from django.contrib import messages
@@ -468,6 +467,7 @@ def register(request):
     return render(request, 'register.html', {'form': form, 'next': next_url})
 
 
+
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('patient:dashboard')
@@ -479,54 +479,115 @@ def login_view(request):
         identifier = form.cleaned_data['username'].strip()
         password = form.cleaned_data['password']
 
-        username = identifier
+        # Find user by username or email
+        user_record = None
+
         if '@' in identifier:
-            matches = User.objects.filter(email__iexact=identifier).order_by('id')
-            user_record = (
-                matches.filter(patient_profile__isnull=False).first()
-                or matches.first()
+            user_record = User.objects.filter(
+                email__iexact=identifier
+            ).order_by('id').first()
+        else:
+            user_record = User.objects.filter(
+                username__iexact=identifier
+            ).first()
+
+        # Account does not exist
+        if not user_record:
+            form.add_error(
+                None,
+                "No account found. Please register first."
             )
-            username = user_record.username if user_record else None
 
-        user = None
-        if username:
-            user = authenticate(request, username=username, password=password)
+        else:
+            # Check patient profile
+            patient_profile = PatientProfile.objects.filter(
+                user=user_record
+            ).exists()
 
-        if user is not None:
-            if is_user_blocked(user):
-                form.add_error(None, "Your account has been blocked by an administrator. Please contact support.")
-                log_activity(request, user, "Blocked patient login attempt", 'auth')
-            elif not user.is_active:
-                form.add_error(None, "Your account is inactive. Please contact support.")
-            elif (hasattr(user, 'doctor_profile') or user.is_staff or user.is_superuser) and not PatientProfile.objects.filter(user=user).exists():
+            # Prevent doctor/admin login through patient login
+            if (
+                hasattr(user_record, 'doctor_profile')
+                or user_record.is_staff
+                or user_record.is_superuser
+            ) and not patient_profile:
                 form.add_error(
                     None,
-                    "This is a Doctor or Administrator account. Please use the Doctor Login or Administrator Login link below.",
+                    "This is a Doctor or Administrator account. "
+                    "Please use the correct login page."
                 )
-            else:
-                login(request, user)
-                log_activity(request, user, "Patient signed in", 'auth', f"Patient {user.username} signed in.")
-                messages.success(
+
+            elif not patient_profile:
+                form.add_error(
+                    None,
+                    "No patient account found. Please register first."
+                )
+
+            elif is_user_blocked(user_record):
+                form.add_error(
+                    None,
+                    "Your account has been blocked by an administrator. "
+                    "Please contact support."
+                )
+                log_activity(
                     request,
-                    f"Welcome back, {user.first_name or user.username}.",
+                    user_record,
+                    "Blocked patient login attempt",
+                    'auth'
                 )
 
-                if next_url and url_has_allowed_host_and_scheme(
-                    next_url,
-                    allowed_hosts={request.get_host()},
-                    require_https=request.is_secure(),
-                ):
-                    return redirect(next_url)
+            elif not user_record.is_active:
+                form.add_error(
+                    None,
+                    "Your account is inactive. Please contact support."
+                )
 
-                return redirect('patient:dashboard')
-        else:
-            candidate = User.objects.filter(username=username).first() if username else None
-            if candidate and not candidate.is_active and candidate.check_password(password):
-                form.add_error(None, "Your account has been deactivated by an administrator. Please contact support.")
             else:
-                form.add_error(None, "Invalid email/username or password.")
+                # Verify password
+                user = authenticate(
+                    request,
+                    username=user_record.username,
+                    password=password
+                )
 
-    return render(request, 'login.html', {'form': form, 'next': next_url})
+                if user is None:
+                    form.add_error(
+                        None,
+                        "Incorrect password. Please try again."
+                    )
+
+                else:
+                    login(request, user)
+
+                    log_activity(
+                        request,
+                        user,
+                        "Patient signed in",
+                        'auth',
+                        f"Patient {user.username} signed in."
+                    )
+
+                    messages.success(
+                        request,
+                        f"Welcome back, {user.first_name or user.username}."
+                    )
+
+                    if next_url and url_has_allowed_host_and_scheme(
+                        next_url,
+                        allowed_hosts={request.get_host()},
+                        require_https=request.is_secure(),
+                    ):
+                        return redirect(next_url)
+
+                    return redirect('patient:dashboard')
+
+    return render(
+        request,
+        'login.html',
+        {
+            'form': form,
+            'next': next_url
+        }
+    )
 
 
 def logout_view(request):

@@ -15,14 +15,22 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+
 from django.contrib import admin
 from django.urls import path, include
-from django.views.generic import RedirectView
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
-    path('django-admin/', RedirectView.as_view(url='/admin/', permanent=False)),
+    path('admin/', admin.site.urls),
+
     path('', include('patient.urls')),
     path('doctor/', include('doctor.urls')),
-    path('admin/', admin.site.urls),
     path('administrator/', include('administrator.urls')),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT
+    )
